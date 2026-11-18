@@ -6,7 +6,7 @@ import {
   type BrowserContext,
   type Page,
 } from "@playwright/test";
-import { acceptEssentialCookies, ADMIN, CUSTOMER } from "./helpers";
+import { acceptEssentialCookies, ADMIN, CUSTOMER, MAILPIT } from "./helpers";
 
 /**
  * Presentation generator (not a regular test): walks through every screen of the demo stack,
@@ -497,7 +497,7 @@ test("prezentacja: zrzuty wszystkich ekranów i PDF", async ({ browser }) => {
       {
         section: "Poczta",
         title: "Wiadomości do klienta (Mailpit — podgląd skrzynki)",
-        path: "http://localhost:8025",
+        path: "Mailpit (podgląd poczty)",
         description:
           "W wersji pokazowej maile trafiają do podglądu: potwierdzenie zamówienia, dostęp do materiałów, voucher z PDF, kody logowania, przypomnienia, prośby o opinię. Na produkcji wychodzą przez SMTP.",
         checks: [
@@ -506,7 +506,7 @@ test("prezentacja: zrzuty wszystkich ekranów i PDF", async ({ browser }) => {
           "Voucher PDF w załączniku",
         ],
         run: async (p) => {
-          await p.goto("http://localhost:8025");
+          await p.goto(MAILPIT);
           await p.waitForTimeout(1500);
         },
       },
@@ -521,7 +521,7 @@ test("prezentacja: zrzuty wszystkich ekranów i PDF", async ({ browser }) => {
           "Treść maila w stylu sklepu: numer zamówienia, kwoty, linki do materiałów i dokumentów.",
         checks: ["Spójna szata graficzna", "Czytelne przyciski"],
         run: async (p) => {
-          await p.goto("http://localhost:8025");
+          await p.goto(MAILPIT);
           await p
             .locator("a.message, .message")
             .first()

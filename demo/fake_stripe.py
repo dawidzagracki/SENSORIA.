@@ -64,6 +64,16 @@ for _c, (_city, _pre, _lat, _lon, _streets) in enumerate(CITIES):
             round(_lon + ((_i * 3) % 5 - 2) * 0.014, 5),
         ))
 # keep the three codes the e2e/seed already use
+SMS: list[dict[str, str]] = []
+SHIPMENTS: dict[str, dict[str, object]] = {}
+SHIPX_COUNTER = [0]
+FAKE_LABEL_PDF = (
+    b"%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Kids[3 0 R]/Count 1>>endobj\n"
+    b"3 0 obj<</Type/Page/Parent 2 0 R/MediaBox[0 0 288 432]/Contents 4 0 R/Resources<</Font<</F1 5 0 R>>>>>>endobj\n"
+    b"4 0 obj<</Length 88>>stream\nBT /F1 18 Tf 30 380 Td (InPost - etykieta DEMO) Tj 0 -30 Td /F1 11 Tf (Przesylka testowa) Tj ET\nendstream\nendobj\n"
+    b"5 0 obj<</Type/Font/Subtype/Type1/BaseFont/Helvetica>>endobj\ntrailer<</Root 1 0 R/Size 6>>\n%%EOF"
+)
+
 LOCKERS = [
     ("OLS01M", "ul. Kościuszki", "12", "10-502", "Olsztyn", 53.7784, 20.4801),
     ("OLS02M", "al. Warszawska", "98", "10-702", "Olsztyn", 53.7541, 20.4583),
@@ -149,9 +159,29 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:  # noqa: N802
         length = int(self.headers.get("Content-Length", 0))
-        form = parse_qs(self.rfile.read(length).decode())
+        raw_body = self.rfile.read(length)
+        form = parse_qs(raw_body.decode(errors="replace")) if raw_body[:1] != b"{" else {}
         path = urlparse(self.path).path
-        if path == "/google/token":
+        if path == "/sms/sms.do":
+            to = (form.get("to") or [""])[0]
+            text = (form.get("message") or [""])[0]
+            if not to or not text:
+                self._send(200, json.dumps({"error": 11, "message": "No message"}).encode(), "application/json")
+                return
+            sms_id = uuid.uuid4().hex[:12].upper()
+            SMS.append({"id": sms_id, "to": to, "from": (form.get("from") or [""])[0], "text": text, "at": time.strftime("%H:%M:%S")})
+            out = {"count": 1, "list": [{"id": sms_id, "points": 0.16, "number": to, "status": "QUEUE"}]}
+            self._send(200, json.dumps(out).encode(), "application/json")
+        elif path.startswith("/shipx/v1/organizations/") and path.endswith("/shipments"):
+            data = json.loads(raw_body or b"{}")
+            if not data.get("receiver") or not data.get("parcels"):
+                self._send(422, b'{"error":"validation_failed"}', "application/json")
+                return
+            SHIPX_COUNTER[0] += 1
+            shipx_id = str(7000000 + SHIPX_COUNTER[0])
+            SHIPMENTS[shipx_id] = {"payload": data, "polls": 0, "tracking": "6200000000" + str(SHIPX_COUNTER[0]).zfill(14)}
+            self._send(200, json.dumps({"id": int(shipx_id), "status": "created", "tracking_number": None, "service": data.get("service")}).encode(), "application/json")
+        elif path == "/google/token":
             code = (form.get("code") or [""])[0]
             if code in GOOGLE_CODES:
                 self._send(200, json.dumps({"access_token": "at_" + code, "token_type": "Bearer"}).encode(), "application/json")
@@ -186,7 +216,25 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
         path = parsed.path
-        if path == "/v1/points":
+        if path == "/sms":
+            rows = "".join(f"<tr><td>{m['at']}</td><td>{html.escape(m['to'])}</td><td>{html.escape(m['text'])}</td></tr>" for m in reversed(SMS))
+            page = f"<!doctype html><meta charset=utf-8><title>SMS (demo)</title><style>body{{font-family:system-ui;margin:24px}}td{{padding:6px 12px;border-bottom:1px solid #ddd}}</style><h1>Podgląd wysłanych SMS (demo)</h1><table>{rows or '<tr><td>Brak wiadomości</td></tr>'}</table>"
+            self._send(200, page.encode(), "text/html; charset=utf-8")
+        elif path == "/sms/messages.json":
+            self._send(200, json.dumps(SMS).encode(), "application/json")
+        elif path.startswith("/shipx/v1/shipments/") and path.endswith("/label"):
+            self._send(200, FAKE_LABEL_PDF, "application/pdf")
+        elif path.startswith("/shipx/v1/shipments/"):
+            shipx_id = path.rsplit("/", 1)[1]
+            shipment = SHIPMENTS.get(shipx_id)
+            if shipment is None:
+                self._send(404, b"{}", "application/json")
+                return
+            shipment["polls"] = int(shipment["polls"]) + 1  # type: ignore[call-overload]
+            ready = int(shipment["polls"]) >= 2  # type: ignore[call-overload]
+            out = {"id": int(shipx_id), "status": "confirmed" if ready else "created", "tracking_number": shipment["tracking"] if ready else None}
+            self._send(200, json.dumps(out).encode(), "application/json")
+        elif path == "/v1/points":
             query = parse_qs(parsed.query)
             city = fold((query.get("city") or [""])[0])
             code = (query.get("post_code") or [""])[0].replace("-", "")

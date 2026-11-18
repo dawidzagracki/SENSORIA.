@@ -4,6 +4,8 @@ import {
   ADMIN,
   expectNoServerError,
   findSquareControls,
+  mailLink,
+  waitForSms,
 } from "./helpers";
 
 test.beforeEach(async ({ context, baseURL }) => {
@@ -74,20 +76,59 @@ test("zamówienie: dodanie notatki wewnętrznej i oznaczenie wysyłki z numerem"
   await expect(page.getByText(note)).toBeVisible();
 });
 
-test("zamówienie z książką: oznaczenie jako wysłane", async ({ page }) => {
+test("zamówienie z książką: przesyłka InPost, etykieta, e-mail i SMS do klienta", async ({
+  page,
+  context,
+}) => {
   await adminLogin(page);
-  await page.goto("/admin/zamowienia");
-  const rows = page.getByRole("row").filter({ hasText: "Do realizacji" });
+  await page.goto(
+    "/admin/zamowienia?status=paid&fulfillment=awaiting_fulfillment",
+  );
+  // Courier and parcel-locker orders can be shipped; the office-pickup order has its own flow.
+  const rows = page.locator("tbody tr");
   await expect(rows.first()).toBeVisible();
-  await rows.first().getByRole("link").first().click();
-  const ship = page.getByRole("button", { name: "Oznacz jako wysłane" });
-  if (await ship.isVisible()) {
-    await page.getByLabel("Numer przesyłki").fill("620000000000000000000001");
-    await ship.click();
-    await expect(
-      page.getByText(/Wysłane|wysłan|Nadano/i).first(),
-    ).toBeVisible();
+  const count = await rows.count();
+  let opened = false;
+  for (let index = 0; index < count; index += 1) {
+    await page.goto(
+      "/admin/zamowienia?status=paid&fulfillment=awaiting_fulfillment",
+    );
+    await page.locator("tbody tr").nth(index).getByRole("link").first().click();
+    await expect(page.getByRole("heading", { name: "Wysyłka" })).toBeVisible();
+    if (
+      await page
+        .getByRole("button", { name: "Utwórz przesyłkę InPost i etykietę" })
+        .isVisible()
+    ) {
+      opened = true;
+      break;
+    }
   }
+  expect(opened).toBe(true);
+  const email = (
+    await page
+      .getByText(/@sensoria\.demo/)
+      .first()
+      .innerText()
+  )
+    .trim()
+    .match(/[\w.+-]+@sensoria\.demo/)![0];
+  await page
+    .getByRole("button", { name: "Utwórz przesyłkę InPost i etykietę" })
+    .click();
+  await expect(page.getByText(/Przesyłka InPost utworzona/)).toBeVisible();
+  const tracking = page.locator("strong", { hasText: /^6200000000\d{14}$/ });
+  await expect(tracking).toBeVisible();
+  const number = (await tracking.innerText()).trim();
+  await expect(
+    page.getByRole("link", { name: /Pobierz etykietę InPost/ }),
+  ).toBeVisible();
+  // The customer gets an e-mail with the tracking number...
+  const mail = await mailLink(context, email, new RegExp(number));
+  expect(mail).toContain(number);
+  // ...and an SMS (fake SMSAPI keeps what it was asked to send).
+  const sms = await waitForSms(context, number);
+  expect(sms).toContain("SENSORIA");
   await expectNoServerError(page);
 });
 
@@ -198,4 +239,36 @@ test("panel: do wysyłki trafiają tylko zamówienia fizyczne", async ({
   await expect(
     page.getByRole("link", { name: /Przesyłki fizyczne do realizacji/ }),
   ).toContainText(String(rows.length));
+});
+
+test("panel → Integracje: stan kluczy oraz testowy e-mail i SMS", async ({
+  page,
+  context,
+}) => {
+  await adminLogin(page);
+  await page.goto("/admin/integracje");
+  await expect(page.getByRole("heading", { name: "Integracje" })).toBeVisible();
+  for (const name of [
+    "Płatności Stripe",
+    "Poczta e-mail (SMTP)",
+    "SMS (SMSAPI.pl)",
+    "InPost — mapa punktów",
+    "InPost — nadawanie przesyłek (ShipX)",
+    "Logowanie przez Google",
+    "Adres publiczny (HTTPS)",
+  ]) {
+    await expect(page.getByRole("heading", { name })).toBeVisible();
+  }
+  await expect(page.getByText("Skonfigurowane").first()).toBeVisible();
+  const to = `test-${Date.now()}@sensoria.demo`;
+  await page.getByLabel("Adres e-mail odbiorcy").fill(to);
+  await page.getByRole("button", { name: "Wyślij testowy e-mail" }).click();
+  await expect(page.getByText(/trafiła do kolejki/).first()).toBeVisible();
+  const mail = await mailLink(context, to, /poczta sklepu działa poprawnie/);
+  expect(mail).toBeTruthy();
+  await page.getByLabel(/Numer telefonu/).fill("601 202 303");
+  await page.getByRole("button", { name: "Wyślij testowy SMS" }).click();
+  await expect(page.getByText(/SMS testowy trafił/)).toBeVisible();
+  await waitForSms(context, "test SMS");
+  await expectNoServerError(page);
 });

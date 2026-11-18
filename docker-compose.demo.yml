@@ -17,6 +17,12 @@ services:
       GOOGLE_TOKEN_URL: http://fake-stripe:9911/google/token
       GOOGLE_USERINFO_URL: http://fake-stripe:9911/google/userinfo
       SITE_URL: http://localhost:8090
+      SMS_API_URL: http://fake-stripe:9911/sms/sms.do
+      SMS_API_TOKEN: demo-sms-token
+      SMS_SENDER: SENSORIA
+      INPOST_SHIPX_URL: http://fake-stripe:9911/shipx
+      INPOST_SHIPX_TOKEN: demo-shipx-token
+      INPOST_ORGANIZATION_ID: "1234567"
       EMAIL_CODE_EMAIL_LIMIT: "1000"
       EMAIL_CODE_IP_LIMIT: "5000"
     depends_on:
@@ -51,6 +57,6 @@ services:
   mailpit:
     image: axllent/mailpit:latest
     ports:
-      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:${MAILPIT_PORT:-8026}:8025"
     networks:
       - sensoria

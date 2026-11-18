@@ -24,6 +24,7 @@ from sensoria.modules.accounts.mail_jobs import (
 from sensoria.modules.accounts.models import AuthEmailJob
 from sensoria.modules.orders.models import Order, OrderItem, Shipment, ShipmentNotificationJob
 from sensoria.modules.orders.shipments import build_shipment_tracking_url, load_tracking_policy
+from sensoria.modules.sms.outbox import enqueue_sms
 from sensoria.modules.storage.service import StorageService
 from sensoria.modules.vouchers.models import (
     Voucher,
@@ -47,7 +48,7 @@ AUTH_TEMPLATE = {
     "login_link": "login_link",
     "email_change": "email_change",
 }
-SECRET_TEMPLATES = frozenset(AUTH_TEMPLATE.values())
+SECRET_TEMPLATES = frozenset((*AUTH_TEMPLATE.values(), "email_code"))
 
 
 class ReminderOutboxQueue:
@@ -186,6 +187,15 @@ async def _shipment_jobs(session: AsyncSession, limit: int) -> int:
             recipient=order.email,
             variables=variables,
             idempotency_key=f"shipment-job:{job.idempotency_key}",
+            order_id=order.id,
+        )
+        shipping = order.shipping_data if isinstance(order.shipping_data, dict) else {}
+        await enqueue_sms(
+            session,
+            template_key=template,
+            phone=str(shipping.get("phone") or "") or None,
+            variables=variables,
+            idempotency_key=f"shipment-job-sms:{job.idempotency_key}",
             order_id=order.id,
         )
         job.status = "sending"

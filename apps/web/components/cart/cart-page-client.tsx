@@ -252,18 +252,9 @@ function CartLine({
         )}
         {item.quantity > 1 ? (
           <p className="mt-1 text-caption text-ink-muted">
-            {item.quantity} × {formatGrosz(item.unit_price_snapshot)} ·{" "}
-            {item.vat_rate_snapshot === "EXEMPT"
-              ? "zw. z VAT"
-              : `VAT ${item.vat_label}`}
+            {item.quantity} × {formatGrosz(item.unit_price_snapshot)}
           </p>
-        ) : (
-          <p className="mt-1 text-caption text-ink-muted">
-            {item.vat_rate_snapshot === "EXEMPT"
-              ? "Zwolnienie z VAT"
-              : `VAT ${item.vat_label}`}
-          </p>
-        )}
+        ) : null}
       </div>
       <div className="col-span-2 flex items-center justify-between gap-4 border-t border-border pt-3 md:col-span-1 md:flex-col md:items-end md:justify-center md:border-0 md:pt-0">
         <strong className="font-interface text-subtitle text-ink">

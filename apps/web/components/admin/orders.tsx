@@ -14,7 +14,7 @@ import {
 } from "@/components/admin/ui";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { adminJson, errorText } from "@/lib/admin-api";
+import { adminDownloadUrl, adminJson, errorText } from "@/lib/admin-api";
 import { formatDateTime, money } from "@/lib/client-api";
 
 type Row = {
@@ -35,6 +35,27 @@ const STATUS: Record<string, string> = {
   cancelled: "Anulowane",
   expired: "Wygasłe",
 };
+const MESSAGE_LABEL: Record<string, string> = {
+  order_confirmation: "Potwierdzenie zamówienia",
+  digital_access: "Dostęp do materiałów",
+  voucher_delivery: "Voucher",
+  voucher_gift: "Voucher w prezencie",
+  shipment_sent: "Nadanie przesyłki",
+  pickup_ready: "Gotowe do odbioru",
+  payment_failed: "Nieudana płatność",
+  review_request: "Prośba o opinię",
+  voucher_expiry_reminder: "Przypomnienie o voucherze",
+  support_confirmation: "Potwierdzenie zgłoszenia",
+};
+const MESSAGE_STATUS: Record<string, string> = {
+  pending: "Oczekuje",
+  sending: "Wysyłanie",
+  sent: "Wysłano",
+  retry: "Ponowienie",
+  failed: "Błąd",
+  cancelled: "Anulowano",
+};
+
 const FULFILL: Record<string, string> = {
   awaiting_fulfillment: "Do realizacji",
   shipped: "Wysłane",
@@ -221,6 +242,19 @@ type Detail = Row & {
     author: string | null;
     created_at: string;
   }>;
+  inpost: {
+    configured: boolean;
+    label_available: boolean;
+    service: string | null;
+  };
+  sms: Array<{
+    template: string;
+    status: string;
+    attempts: number;
+    recipient: string;
+    sent_at: string | null;
+    last_error: string | null;
+  }>;
   mails: Array<{
     template: string;
     status: string;
@@ -396,6 +430,16 @@ function DetailView({ id }: { id: string }) {
               {order.shipment.status}
             </p>
           ) : null}
+          {order.inpost.label_available ? (
+            <p className="mb-3">
+              <a
+                className="font-bold text-accent-action underline"
+                href={adminDownloadUrl(`/orders/${id}/inpost-label`)}
+              >
+                Pobierz etykietę InPost (PDF)
+              </a>
+            </p>
+          ) : null}
           <div className="flex flex-wrap items-end gap-3">
             {pickup ? (
               <>
@@ -423,6 +467,21 @@ function DetailView({ id }: { id: string }) {
               </>
             ) : !order.shipment ? (
               <>
+                {order.inpost.configured ? (
+                  <Button
+                    loading={busy === "inpost"}
+                    onClick={() =>
+                      act(
+                        "inpost",
+                        `/orders/${id}/inpost-shipment`,
+                        {},
+                        "Przesyłka InPost utworzona — klient dostał powiadomienie, etykieta czeka do pobrania.",
+                      )
+                    }
+                  >
+                    Utwórz przesyłkę InPost i etykietę
+                  </Button>
+                ) : null}
                 <Field label="Przewoźnik">
                   <select
                     className={inputClass}
@@ -483,14 +542,16 @@ function DetailView({ id }: { id: string }) {
       </Card>
       <Card title="Wiadomości do klienta">
         <Table
-          caption="Wysłane wiadomości"
-          head={["Szablon", "Status", "Próby", "Wysłano"]}
+          caption="Wysłane wiadomości e-mail"
+          head={["E-mail", "Status", "Próby", "Wysłano"]}
         >
           {order.mails.map((m, i) => (
             <tr key={`${m.template}-${i}`}>
-              <td className="px-3 py-2">{m.template}</td>
               <td className="px-3 py-2">
-                {m.status}
+                {MESSAGE_LABEL[m.template] ?? m.template}
+              </td>
+              <td className="px-3 py-2">
+                {MESSAGE_STATUS[m.status] ?? m.status}
                 {m.last_error ? ` (${m.last_error})` : ""}
               </td>
               <td className="px-3 py-2">{m.attempts}</td>
@@ -498,6 +559,28 @@ function DetailView({ id }: { id: string }) {
             </tr>
           ))}
         </Table>
+        {order.sms.length ? (
+          <div className="mt-4">
+            <Table
+              caption="Wysłane wiadomości SMS"
+              head={["SMS", "Status", "Numer", "Wysłano"]}
+            >
+              {order.sms.map((m, i) => (
+                <tr key={`${m.template}-${i}`}>
+                  <td className="px-3 py-2">
+                    {MESSAGE_LABEL[m.template] ?? m.template}
+                  </td>
+                  <td className="px-3 py-2">
+                    {MESSAGE_STATUS[m.status] ?? m.status}
+                    {m.last_error ? ` (${m.last_error})` : ""}
+                  </td>
+                  <td className="px-3 py-2">{m.recipient}</td>
+                  <td className="px-3 py-2">{formatDateTime(m.sent_at)}</td>
+                </tr>
+              ))}
+            </Table>
+          </div>
+        ) : null}
       </Card>
       <Card title="Notatki wewnętrzne">
         <ul className="space-y-3">

@@ -91,12 +91,7 @@ describe("DiscountSummary", () => {
     expect(
       screen.getByText("Dostawa · paczkomat").parentElement,
     ).toHaveTextContent("0,00 zł");
-    expect(
-      screen.getByText("sprzedaż zwolniona z VAT").parentElement,
-    ).toHaveTextContent("250,00 zł");
-    expect(screen.getByText("stawka 5%").parentElement).toHaveTextContent(
-      "9,38 zł",
-    );
+    expect(screen.queryByText(/VAT/)).not.toBeInTheDocument();
     expect(screen.getByText("Razem").parentElement).toHaveTextContent(
       "447,00 zł",
     );
@@ -121,7 +116,7 @@ describe("DiscountSummary", () => {
     });
   });
 
-  it("shows all server VAT rows and delivery amounts without recalculating them", async () => {
+  it("shows delivery amounts without recalculating them and never shows VAT", async () => {
     const physical: CartView = {
       ...cart,
       delivery: {
@@ -146,8 +141,7 @@ describe("DiscountSummary", () => {
     const user = userEvent.setup();
     const mutate: CartMutation = vi.fn().mockResolvedValue(physical);
     render(<DiscountSummary cart={physical} mutate={mutate} />);
-    expect(screen.getByText("stawka 5%")).toBeInTheDocument();
-    expect(screen.getByText("sprzedaż zwolniona z VAT")).toBeInTheDocument();
+    expect(screen.queryByText(/VAT/)).not.toBeInTheDocument();
     await user.click(screen.getByRole("radio", { name: /Paczkomat InPost/ }));
     expect(mutate).toHaveBeenCalledWith("PATCH", "/delivery", {
       method: "parcel_locker",

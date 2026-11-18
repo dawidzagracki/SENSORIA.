@@ -59,7 +59,7 @@ describe("formatMoney and Price", () => {
     }
   });
 
-  it("renders previous price accessibly and keeps EXEMPT separate from RATE_0", () => {
+  it("renders previous price accessibly and never shows VAT next to prices", () => {
     const { rerender } = render(
       <Price
         amountInGrosze={44700}
@@ -70,19 +70,11 @@ describe("formatMoney and Price", () => {
     expect(screen.getByText("447,00 zł")).toBeInTheDocument();
     expect(screen.getByText(/Poprzednia cena:/)).toBeInTheDocument();
     expect(screen.getByText("499,00 zł")).toHaveTextContent("499,00 zł");
-    expect(screen.getByText("zw. z VAT")).toBeInTheDocument();
-    rerender(<Price amountInGrosze={44700} vatRate="RATE_0" />);
-    expect(screen.getByText("VAT 0%")).toBeInTheDocument();
-    expect(screen.queryByText("zw. z VAT")).not.toBeInTheDocument();
-  });
-
-  it.each([
-    ["RATE_23", "VAT 23%"],
-    ["RATE_8", "VAT 8%"],
-    ["RATE_5", "VAT 5%"],
-  ] as const)("shows visible VAT for %s", (vatRate, expected) => {
-    render(<Price amountInGrosze={44700} vatRate={vatRate} />);
-    expect(screen.getByText(expected)).toBeInTheDocument();
+    expect(screen.queryByText(/VAT/)).not.toBeInTheDocument();
+    for (const rate of ["RATE_0", "RATE_5", "RATE_8", "RATE_23"]) {
+      rerender(<Price amountInGrosze={44700} vatRate={rate} />);
+      expect(screen.queryByText(/VAT/)).not.toBeInTheDocument();
+    }
   });
 });
 

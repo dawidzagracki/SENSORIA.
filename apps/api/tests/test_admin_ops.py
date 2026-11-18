@@ -215,5 +215,10 @@ async def test_orders_notes_resend_cancel_customers_and_dashboard(
 
     customers = (await client.get("/admin/customers?q=nowak", headers=staff)).json()
     assert customers["total"] == 1
-    cid = customers["items"][0]["id"]
+    assert customers["items"][0]["has_account"] is True
+    cid = customers["items"][0]["customer_id"]
     assert (await client.get(f"/admin/customers/{cid}", headers=staff)).json()["orders_count"] == 0
+    detail = (
+        await client.get("/admin/customers/detail?email=klientka@example.com", headers=staff)
+    ).json()
+    assert detail["has_account"] is True and detail["name"] == "Anna Nowak"

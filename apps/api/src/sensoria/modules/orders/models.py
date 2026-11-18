@@ -494,3 +494,27 @@ class ShipmentNotificationJob(UUIDMixin, Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, server_default=func.now()
     )
+
+
+class InpostShipment(UUIDMixin, Base):
+    """One InPost ShipX shipment per order; the row also lets a half-finished attempt resume."""
+
+    __tablename__ = "inpost_shipments"
+    __table_args__ = (
+        UniqueConstraint("order_id"),
+        Index("ix_inpost_shipments_shipx_id", "shipx_id"),
+    )
+
+    order_id: Mapped[UUID] = mapped_column(
+        ForeignKey("orders.id", ondelete="RESTRICT"), nullable=False
+    )
+    shipx_id: Mapped[str] = mapped_column(String(40), nullable=False)
+    service: Mapped[str] = mapped_column(String(40), nullable=False)
+    tracking_number: Mapped[str | None] = mapped_column(String(160))
+    label_file_id: Mapped[UUID | None] = mapped_column(
+        ForeignKey("stored_files.id", ondelete="SET NULL")
+    )
+    created_by: Mapped[UUID] = mapped_column(PostgreSQLUUID(as_uuid=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )

@@ -84,6 +84,14 @@ class Settings(BaseSettings):
     MAIL_FROM: str | None = None
     MAIL_REPLY_TO: str | None = None
     MAIL_WORKER_INTERVAL_SECONDS: int = Field(default=10, ge=1, le=600)
+    # Transactional SMS (SMSAPI.pl). Nothing is sent while the token or sender is empty.
+    SMS_API_TOKEN: SecretStr | None = None
+    SMS_SENDER: str | None = Field(default=None, max_length=11)
+    SMS_API_URL: str = "https://api.smsapi.pl/sms.do"
+    # InPost ShipX (label + tracking number from the admin panel). Optional; manual flow otherwise.
+    INPOST_SHIPX_TOKEN: SecretStr | None = None
+    INPOST_ORGANIZATION_ID: str | None = None
+    INPOST_SHIPX_URL: str = "https://api-shipx-pl.easypack24.net"
     # "Continue with Google" is offered only when both values are set.
     GOOGLE_CLIENT_ID: str | None = None
     GOOGLE_CLIENT_SECRET: SecretStr | None = None
@@ -97,6 +105,10 @@ class Settings(BaseSettings):
         "SMTP_HOST",
         "SMTP_USERNAME",
         "SMTP_PASSWORD",
+        "SMS_API_TOKEN",
+        "INPOST_SHIPX_TOKEN",
+        "INPOST_ORGANIZATION_ID",
+        "SMS_SENDER",
         "MAIL_FROM",
         "MAIL_REPLY_TO",
         "GOOGLE_CLIENT_ID",

@@ -55,6 +55,7 @@ def import_model_modules() -> None:
 
     importlib.import_module("sensoria.shared.app_settings")
     importlib.import_module("sensoria.shared.audit_log")
+    importlib.import_module("sensoria.shared.rate_limit")
     prefix = f"{sensoria.modules.__name__}."
     for module in pkgutil.walk_packages(sensoria.modules.__path__, prefix=prefix):
         if module.name.endswith(".models"):

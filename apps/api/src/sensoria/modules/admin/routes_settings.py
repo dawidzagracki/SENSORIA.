@@ -12,6 +12,7 @@ from sqlalchemy import select
 from sensoria.modules.documents.service import SELLER_SETTING_KEY, SellerSettings
 from sensoria.modules.ops.alerts import ALERTS_KEY
 from sensoria.modules.orders.delivery import DELIVERY_SETTING_KEY, DeliveryPolicy
+from sensoria.modules.orders.inpost_shipx import SENDER_SETTING_KEY, SenderSettings
 from sensoria.modules.reviews.service import SETTINGS_KEY as REVIEW_KEY
 from sensoria.shared.app_settings import AppSetting
 from sensoria.shared.audit_log import ActorType, AuditLog
@@ -65,6 +66,7 @@ REGISTRY: dict[str, tuple[type[BaseModel], str]] = {
     ALERTS_KEY: (AlertSettings, "Adres e-mail do alertów operacyjnych"),
     PUBLIC_CONTACT_KEY: (PublicContactSettings, "Dane kontaktowe i rezerwacja wizyt"),
     REVIEW_KEY: (ReviewRequestSettings, "Opóźnienie próśb o opinię (dni)"),
+    SENDER_SETTING_KEY: (SenderSettings, "Dane nadawcy przesyłek (etykieta InPost)"),
 }
 
 

@@ -17,7 +17,6 @@ import {
   PickupMap,
   type PickupMapHandle,
 } from "@/components/checkout/pickup-map";
-import { VatBreakdown } from "@/components/cart/vat-breakdown";
 import type { CartView } from "@/components/cart/cart-types";
 import type { PickupPointSnapshot } from "@/components/cart/cart-types";
 import { useCartCount } from "@/components/layout/cart-count-provider";
@@ -768,7 +767,7 @@ export function CheckoutPage() {
                       description={
                         quote.method === "pickup_in_person"
                           ? "Bezpłatnie · ul. Knosały 7B/A, Olsztyn. Powiadomimy Cię, gdy zamówienie będzie gotowe."
-                          : `${money(quote.gross_grosz)} · ${quote.vat_label}`
+                          : money(quote.gross_grosz)
                       }
                       disabled={updatingDelivery}
                       trailingContent={
@@ -1299,13 +1298,6 @@ export function CheckoutPage() {
                   <span>Do zapłaty</span>
                   <span>{money(cart.calculation.amount_due_grosz)}</span>
                 </div>
-                <VatBreakdown
-                  deliveryTaxGrosz={cart.calculation.delivery.tax_grosz}
-                  deliveryVatLabel={cart.calculation.delivery.vat_label}
-                  exemptGrossGrosz={cart.calculation.exempt.gross_grosz}
-                  format={money}
-                  groups={cart.calculation.vat_groups}
-                />
               </div>
               <button
                 type="submit"

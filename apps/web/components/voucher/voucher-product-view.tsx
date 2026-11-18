@@ -407,9 +407,7 @@ export function VoucherProductView({ product, initialVariantKey }: Props) {
                 />
               ) : null}
               {product.vat_rate === "EXEMPT" ? (
-                <p className="text-caption text-ink-muted">
-                  Usługa zwolniona z VAT · cena ostateczna
-                </p>
+                <p className="text-caption text-ink-muted">Cena ostateczna</p>
               ) : null}
             </div>
             <div className="flex flex-col gap-3 sm:flex-row">

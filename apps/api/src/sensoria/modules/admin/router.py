@@ -4,7 +4,7 @@ from datetime import datetime
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Header
+from fastapi import APIRouter, Depends, Header, Response
 from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,6 +13,7 @@ from sensoria.modules.admin.auth import AdminPrincipal, require_admin_principal
 from sensoria.modules.admin.routes_auth import router as auth_router
 from sensoria.modules.admin.routes_customers import router as customers_router
 from sensoria.modules.admin.routes_dashboard import router as dashboard_router
+from sensoria.modules.admin.routes_integrations import router as integrations_router
 from sensoria.modules.admin.routes_marketing import router as marketing_router
 from sensoria.modules.admin.routes_orders import router as orders_router
 from sensoria.modules.admin.routes_products import router as products_router
@@ -21,6 +22,7 @@ from sensoria.modules.admin.routes_reviews import router as reviews_router
 from sensoria.modules.admin.routes_settings import router as settings_router
 from sensoria.modules.admin.routes_support import router as support_router
 from sensoria.modules.admin.routes_vouchers import router as vouchers_router
+from sensoria.modules.orders.inpost_shipx import create_inpost_shipment, read_label
 from sensoria.modules.orders.shipments import (
     build_tracking_url,
     correct_shipment,
@@ -43,6 +45,7 @@ router.include_router(marketing_router)
 router.include_router(reports_router)
 router.include_router(reviews_router)
 router.include_router(settings_router)
+router.include_router(integrations_router)
 router.include_router(support_router)
 SessionDependency = Annotated[AsyncSession, Depends(get_session)]
 AdminDependency = Annotated[AdminPrincipal, Depends(require_admin_principal)]
@@ -107,6 +110,40 @@ async def create_shipment(
         status=shipment.status,
         tracking_url=build_tracking_url(policy, payload.carrier, number),
         warning=warning,
+    )
+
+
+class InpostShipmentResponse(BaseModel):
+    order_id: UUID
+    tracking_number: str | None
+    label_available: bool
+
+
+@router.post("/orders/{order_id}/inpost-shipment", response_model=InpostShipmentResponse)
+async def create_inpost_shipment_route(
+    order_id: UUID, session: SessionDependency, admin: AdminDependency
+) -> InpostShipmentResponse:
+    """Create the InPost shipment + label through ShipX and mark the order as shipped."""
+    record = await create_inpost_shipment(session, order_id=order_id, actor_id=admin.id)
+    return InpostShipmentResponse(
+        order_id=order_id,
+        tracking_number=record.tracking_number,
+        label_available=record.label_file_id is not None,
+    )
+
+
+@router.get("/orders/{order_id}/inpost-label")
+async def download_inpost_label(
+    order_id: UUID, session: SessionDependency, _admin: AdminDependency
+) -> Response:
+    content, name = await read_label(session, order_id)
+    return Response(
+        content,
+        media_type="application/pdf",
+        headers={
+            "Content-Disposition": f'attachment; filename="{name}"',
+            "Cache-Control": "private, no-store",
+        },
     )
 
 

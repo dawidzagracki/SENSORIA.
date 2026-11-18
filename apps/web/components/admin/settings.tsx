@@ -338,6 +338,22 @@ function Editor() {
           ]}
         />
       ) : null}
+      {by["shipping.sender.v1"] ? (
+        <Simple
+          key={JSON.stringify(by["shipping.sender.v1"].value)}
+          item={by["shipping.sender.v1"]}
+          reload={load}
+          fields={[
+            { key: "company_name", label: "Nazwa nadawcy" },
+            { key: "email", label: "E-mail nadawcy" },
+            { key: "phone", label: "Telefon nadawcy (9 cyfr)" },
+            { key: "street", label: "Ulica" },
+            { key: "building_number", label: "Numer budynku/lokalu" },
+            { key: "city", label: "Miejscowość" },
+            { key: "post_code", label: "Kod pocztowy (00-000)" },
+          ]}
+        />
+      ) : null}
       {by["reviews.requests.v1"] ? (
         <Simple
           key={JSON.stringify(by["reviews.requests.v1"].value)}

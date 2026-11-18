@@ -17,7 +17,7 @@ Wymaga Dockera, a do wgrania audiobooka macOS-owych `say` i `ffmpeg` (głos „Z
 |---|---|
 | Sklep | http://localhost:8090 |
 | Panel sklepu | http://localhost:8090/admin/logowanie |
-| Poczta (Mailpit) — wszystkie maile ze sklepu | http://localhost:8025 |
+| Poczta (Mailpit) — wszystkie maile ze sklepu | http://localhost:8026 (port zmienisz zmienną `MAILPIT_PORT`) |
 | Bramka płatności (demo) | otwiera się sama po „Zamawiam i płacę” |
 
 Konta (hasło wszędzie: `Demo-Sensoria-2026`):

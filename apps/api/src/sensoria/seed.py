@@ -17,6 +17,7 @@ from sensoria.modules.catalog.search_presentation import (
     DEFAULT_SEARCH_PRESENTATION,
     SEARCH_PRESENTATION_SETTING_KEY,
 )
+from sensoria.modules.orders.shipments import TRACKING_SETTING_KEY
 from sensoria.modules.vouchers.reminders import (
     DEFAULT_REMINDER_SETTINGS,
     REMINDER_SETTINGS_KEY,
@@ -42,6 +43,19 @@ DEFAULT_SETTINGS: tuple[SettingSeed, ...] = (
             "Progi, pora lokalna, strefa i limit przebiegu przypomnień o voucherach. "
             "Wysyłka wymaga integracji zgód [60] i kolejki [62]/[63]."
         ),
+    ),
+    SettingSeed(
+        key=TRACKING_SETTING_KEY,
+        value={
+            "carriers": {
+                "inpost": {
+                    "label": "InPost",
+                    "template": "https://inpost.pl/sledzenie-przesylek?number={tracking_number}",
+                    "host": "inpost.pl",
+                }
+            }
+        },
+        description="Adres śledzenia przesyłek InPost (publiczna strona przewoźnika).",
     ),
     SettingSeed(
         key=HOMEPAGE_SETTING_KEY,

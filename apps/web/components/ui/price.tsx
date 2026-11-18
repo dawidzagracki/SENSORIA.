@@ -1,4 +1,3 @@
-import type { VatRate } from "../../types/money";
 import { formatMoney } from "../../lib/format-money";
 
 export type PriceProps = {
@@ -9,14 +8,14 @@ export type PriceProps = {
    * does not track it; `null` means it could not be established, so the reduction is not shown.
    */
   lowestPriceInGrosze?: number | null;
-  vatRate?: VatRate;
+  /** Accepted for compatibility; VAT is shown only on invoices, never next to prices. */
+  vatRate?: unknown;
 };
 
 export function Price({
   amountInGrosze,
   previousAmountInGrosze,
   lowestPriceInGrosze,
-  vatRate,
 }: PriceProps) {
   const formattedAmount = formatMoney(amountInGrosze);
   const formattedPrevious =
@@ -42,20 +41,6 @@ export function Price({
       {formattedLowest ? (
         <span className="basis-full text-caption text-ink-muted">
           Najniższa cena z 30 dni przed obniżką: {formattedLowest}
-        </span>
-      ) : null}
-      {vatRate === "EXEMPT" ? (
-        <span className="text-caption text-ink-muted">zw. z VAT</span>
-      ) : vatRate ? (
-        <span className="text-caption text-ink-muted">
-          VAT{" "}
-          {vatRate === "RATE_23"
-            ? "23%"
-            : vatRate === "RATE_8"
-              ? "8%"
-              : vatRate === "RATE_5"
-                ? "5%"
-                : "0%"}
         </span>
       ) : null}
     </span>

@@ -2,7 +2,6 @@
 
 import { useId, useState, type FormEvent } from "react";
 import { InPostLogo } from "@/components/brand/logos";
-import { VatBreakdown } from "@/components/cart/vat-breakdown";
 import type { CartMutation, CartView } from "./cart-types";
 
 function formatGrosz(value: number): string {
@@ -201,13 +200,6 @@ export function DiscountSummary({
           </p>
         ) : null}
       </dl>
-      <VatBreakdown
-        deliveryTaxGrosz={calculation.delivery.tax_grosz}
-        deliveryVatLabel={calculation.delivery.vat_label}
-        exemptGrossGrosz={calculation.exempt.gross_grosz}
-        format={formatGrosz}
-        groups={calculation.vat_groups}
-      />
       <p className="text-caption text-ink-muted">
         Kwoty i rabat są obliczane przez serwer.
       </p>

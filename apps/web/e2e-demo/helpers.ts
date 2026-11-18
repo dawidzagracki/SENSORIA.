@@ -1,5 +1,6 @@
 import { expect, type BrowserContext, type Page } from "@playwright/test";
 
+export const MAILPIT = process.env.MAILPIT_URL ?? "http://localhost:8026";
 export const CUSTOMER = {
   email: "anna.kowalska@sensoria.demo",
   password: "Demo-Sensoria-2026",
@@ -82,13 +83,13 @@ export async function mailLink(
   try {
     for (let attempt = 0; attempt < 30; attempt += 1) {
       await page.goto(
-        `http://localhost:8025/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`,
+        `${MAILPIT}/api/v1/search?query=${encodeURIComponent(`to:${to}`)}`,
       );
       const found = JSON.parse(await page.locator("body").innerText()) as {
         messages?: Array<{ ID: string }>;
       };
       for (const summary of found.messages ?? []) {
-        await page.goto(`http://localhost:8025/api/v1/message/${summary.ID}`);
+        await page.goto(`${MAILPIT}/api/v1/message/${summary.ID}`);
         const message = JSON.parse(await page.locator("body").innerText()) as {
           Text?: string;
           HTML?: string;
@@ -239,7 +240,7 @@ export async function findLayoutProblems(page: Page): Promise<string[]> {
 export async function clearMailFor(context: BrowserContext, to: string) {
   const page = await context.newPage();
   try {
-    await page.goto("http://localhost:8025");
+    await page.goto(MAILPIT);
     await page.evaluate(
       (query) =>
         fetch(`/api/v1/search?query=${encodeURIComponent(query)}`, {
@@ -250,4 +251,31 @@ export async function clearMailFor(context: BrowserContext, to: string) {
   } finally {
     await page.close();
   }
+}
+
+/** Fake SMSAPI (demo stack) keeps every message it was asked to send; wait until one contains text. */
+export async function waitForSms(
+  context: BrowserContext,
+  text: string,
+  timeoutMs = 60_000,
+): Promise<string> {
+  const page = await context.newPage();
+  try {
+    const deadline = Date.now() + timeoutMs;
+    while (Date.now() < deadline) {
+      await page.goto("http://localhost:9911/sms/messages.json");
+      const messages = JSON.parse(
+        await page.locator("body").innerText(),
+      ) as Array<{
+        to: string;
+        text: string;
+      }>;
+      const found = messages.find((message) => message.text.includes(text));
+      if (found) return found.text;
+      await page.waitForTimeout(1500);
+    }
+  } finally {
+    await page.close();
+  }
+  throw new Error(`Brak SMS zawierającego ${text}`);
 }
