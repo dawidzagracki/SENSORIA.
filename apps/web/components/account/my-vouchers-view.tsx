@@ -72,30 +72,6 @@ function formatDate(value: string, options: Intl.DateTimeFormatOptions = {}) {
   }).format(new Date(value));
 }
 
-function monthYear(value: string | null) {
-  if (!value) return "bez dotychczasowych zakupów";
-  // "21 października 2026" → "października 2026" (genitive, as "od …" requires).
-  return new Intl.DateTimeFormat("pl-PL", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Warsaw",
-  })
-    .format(new Date(value))
-    .replace(/^\d+\s/, "");
-}
-
-function initials(name: string | null) {
-  const parts = name?.trim().split(/\s+/).filter(Boolean) ?? [];
-  return parts.length
-    ? parts
-        .slice(0, 2)
-        .map((part) => part[0])
-        .join("")
-        .toUpperCase()
-    : "S";
-}
-
 function statusLabel(status: VoucherStatus) {
   const labels: Record<VoucherStatus, string> = {
     active: "Aktywny",
@@ -184,7 +160,6 @@ export function MyVouchersView() {
     () => expiryWarningDays(data?.items ?? []),
     [data?.items],
   );
-  const displayName = data?.customer_name ?? "Twoje konto";
 
   async function copyCode(voucher: Voucher) {
     try {

@@ -368,7 +368,7 @@ export function AccountAuthPanel({
         ].map((tab) => (
           <button
             aria-pressed={mode === tab.id}
-            className={`min-h-control-md min-w-0 rounded-pill px-1 font-interface text-caption font-bold sm:px-3 sm:text-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action ${mode === tab.id ? "bg-surface text-ink shadow-subtle" : "text-ink-muted"}`}
+            className={`min-h-control-md min-w-0 rounded-pill px-1 font-interface text-caption font-bold md:px-3 md:text-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action ${mode === tab.id ? "bg-surface text-ink shadow-subtle" : "text-ink-muted"}`}
             key={tab.id}
             onClick={() => {
               setMode(tab.id as "login" | "register" | "code");

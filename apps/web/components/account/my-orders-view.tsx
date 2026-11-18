@@ -75,18 +75,6 @@ const fullDate = (value: string) =>
     year: "numeric",
     timeZone: "Europe/Warsaw",
   }).format(new Date(value));
-// "21 października 2026" → "października 2026" (genitive, as "od …" requires).
-const monthYear = (value: string | null) =>
-  value
-    ? new Intl.DateTimeFormat("pl-PL", {
-        day: "numeric",
-        month: "long",
-        year: "numeric",
-        timeZone: "Europe/Warsaw",
-      })
-        .format(new Date(value))
-        .replace(/^\d+\s/, "")
-    : "bez dotychczasowych zakupów";
 const fulfillmentLabel: Record<string, string> = {
   awaiting_fulfillment: "W REALIZACJI",
   shipped: "WYSYŁKA W TOKU",

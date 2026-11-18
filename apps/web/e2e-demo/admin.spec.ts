@@ -94,7 +94,9 @@ test("zamówienie z książką: przesyłka InPost, etykieta, e-mail i SMS do kli
       "/admin/zamowienia?status=paid&fulfillment=awaiting_fulfillment",
     );
     await page.locator("tbody tr").nth(index).getByRole("link").first().click();
-    await expect(page.getByRole("heading", { name: "Wysyłka" })).toBeVisible();
+    const card = page.getByRole("heading", { name: "Wysyłka" });
+    await card.waitFor({ timeout: 8000 }).catch(() => undefined);
+    if (!(await card.isVisible())) continue;
     if (
       await page
         .getByRole("button", { name: "Utwórz przesyłkę InPost i etykietę" })

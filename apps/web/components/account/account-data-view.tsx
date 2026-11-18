@@ -72,19 +72,6 @@ async function responseMessage(response: Response): Promise<string> {
   }
 }
 
-function monthYear(value: string | null) {
-  if (!value) return "bez dotychczasowych zakupów";
-  // "21 października 2026" → "października 2026" (genitive, as "od …" requires).
-  return new Intl.DateTimeFormat("pl-PL", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "Europe/Warsaw",
-  })
-    .format(new Date(value))
-    .replace(/^\d+\s/, "");
-}
-
 export function AccountDataView() {
   const [profile, setProfile] = useState<Profile | null>(null);
   const [draft, setDraft] = useState({
@@ -365,9 +352,6 @@ export function AccountDataView() {
 
   const fullName = profile
     ? `${profile.first_name} ${profile.last_name}`.trim()
-    : "";
-  const initials = profile
-    ? `${profile.first_name[0] ?? ""}${profile.last_name[0] ?? ""}`
     : "";
 
   return (

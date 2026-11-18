@@ -29,10 +29,15 @@ function monthYear(value: string | null | undefined): string | null {
   if (!value) return null;
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;
+  // With a day in the pattern Polish uses the genitive ("listopada"); then drop the day.
   return new Intl.DateTimeFormat("pl-PL", {
+    day: "numeric",
     month: "long",
     year: "numeric",
-  }).format(date);
+    timeZone: "Europe/Warsaw",
+  })
+    .format(date)
+    .replace(/^\d+\s+/, "");
 }
 
 export type AccountShellProps = {
@@ -99,8 +104,8 @@ export function AccountShell({
 
   return (
     <main id="main-content" className="min-h-[60vh] bg-surface text-ink">
-      <section className="bg-gradient-to-br from-surface-muted to-surface px-4 py-10 sm:px-8 md:py-12">
-        <div className="mx-auto max-w-page-shell">
+      <section className="bg-gradient-to-br from-surface-muted to-surface py-10 md:py-12">
+        <div className="mx-auto max-w-page-shell px-4">
           <p className="text-caption font-bold tracking-wide text-accent-action">
             TWOJE KONTO
           </p>
@@ -115,7 +120,7 @@ export function AccountShell({
           {heroExtra ? <div className="mt-4">{heroExtra}</div> : null}
         </div>
       </section>
-      <div className="mx-auto grid max-w-page-shell gap-8 px-4 py-8 sm:px-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:py-12">
+      <div className="mx-auto grid max-w-page-shell gap-8 px-4 py-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:py-12">
         <aside className="space-y-4">
           <section
             aria-label="Profil"

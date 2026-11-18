@@ -278,7 +278,9 @@ test("moje vouchery: kod QR ładuje się, a data konta jest po polsku", async ({
   await expect
     .poll(() => qr.evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBeGreaterThan(0);
-  await expect(page.getByText(/Klientka od października 2026/)).toBeVisible();
+  await expect(
+    page.getByText(/Klient od [a-ząćęłńóśźż]+ 20\d\d/),
+  ).toBeVisible();
 });
 
 test("logowanie przez Google: wybór konta zakłada i loguje klientkę", async ({

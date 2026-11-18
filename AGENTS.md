@@ -18,6 +18,7 @@ Nie zmieniaj głównych wersji stosu bez polecenia.
 - `apps/api/src/sensoria/modules/orders/` — trwały koszyk gościa, scalanie koszyka po logowaniu, kalkulator VAT, dostawa (paczkomat, kurier, odbiór w gabinecie), checkout oraz wysyłki.
 - `apps/api/src/sensoria/modules/payments/` — Stripe Checkout, webhook (jedyne miejsce oznaczające zamówienie jako opłacone), token dostępu do zamówienia gościa.
 - `apps/api/src/sensoria/modules/library/` — uprawnienia do treści cyfrowych, linki pobrania, znakowanie PDF, czytnik i odtwarzacz; `documents/` — paragony i faktury; `mail/` — outbox, szablony, SMTP, worker; `reviews/`, `support/`, `content/`, `ops/` — opinie, zgłoszenia, strony/FAQ/cookies, alerty.
+- `apps/api/src/sensoria/modules/sms/` — transakcyjne SMS (outbox, adapter SMSAPI, worker); `orders/inpost_shipx.py` — nadawanie przesyłek i etykiety InPost ShipX; `accounts/email_code.py` — logowanie kodem z e-maila (klient bez konta); `library/pdf_course.py` — PDF jako kurs (rozdziały z zakładek, strony jako obrazy).
 - `apps/api/src/sensoria/modules/{vouchers,accounts,admin}/` — vouchery (wystawianie, PDF z QR, rejestr), konta klientek, konta i trasy panelu administracyjnego (`admin/routes_*.py`).
 - `scripts/` — kopie zapasowe, odtwarzanie, wdrożenie i monitoring (opis w `docs/operacje.md` i `docs/wdrozenie-vps.md`).
 - `apps/api/src/sensoria/shared/` — elementy wspólne, m.in. błędy domenowe i schematy odpowiedzi.
@@ -219,7 +220,7 @@ Licznik koszyka może przyjąć nową wartość wyłącznie jako potwierdzony sn
 - Button ma warianty `primary`, `secondary`, `text` i rozmiary `sm`, `md`, `lg`; domyślny `type` to `button`, a loading blokuje ponowną aktywację.
 - Pola formularza łączą label, hint, błąd i dodatkowe `aria-describedby`; radio w grupach używają wspólnego `name` oraz `fieldset`/`legend`.
 - Modal używa natywnego `<dialog>.showModal()` i przy zamknięciu przywraca fokus oraz poprzedni stan przewijania dokumentu. Accordion obsługuje strzałki i Home/End; zamknięte panele pozostają `hidden`.
-- Ceny UI przyjmują bezpieczne całkowite grosze; formatowanie nie używa float. `EXEMPT` i `RATE_0` są wyświetlane osobno.
+- Ceny UI przyjmują bezpieczne całkowite grosze; formatowanie nie używa float. Decyzja właścicielki: w koszyku, checkoucie i przy cenach NIE pokazujemy VAT — podział VAT jest wyłącznie na fakturze/paragonie, w panelu i w raportach (`EXEMPT` i `RATE_0` pozostają różne w danych i dokumentach).
 - Wysokości tokenów `touch`/kontrole w konfiguracji są wyjątkiem dla minimum obszaru dotykowego 44 px; pozostałe rozmiary nadal korzystają z tokenów [08].
 - Kwoty frontendu podawaj jako całkowite grosze i formatowanie wykonuj bez operacji zmiennoprzecinkowych.
 - Galerię komponentów rozwijaj w `/dev/tokeny`; nie buduj tam pełnych stron ani logiki sklepu.
