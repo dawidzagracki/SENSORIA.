@@ -11,9 +11,11 @@ import {
 } from "@/lib/catalog-query";
 
 export const metadata: Metadata = {
-  title: "Sklep — materiały Sensoria",
+  title: "Sklep — materiały SENSORIA",
   description:
-    "Vouchery, książki, audiobooki i kursy przygotowane przez zespół Sensoria.",
+    "Vouchery, książki, audiobooki i kursy przygotowane przez zespół SENSORIA.",
+  // Filter and search variants all point at the main catalogue page.
+  alternates: { canonical: "/sklep" },
 };
 export const dynamic = "force-dynamic";
 

@@ -26,4 +26,28 @@ describe("ContentBlocks", () => {
     );
     expect(screen.getByText("Dotyk")).toBeInTheDocument();
   });
+
+  it("renders PDF pages as labelled images served by the page URL builder", () => {
+    render(
+      <ContentBlocks
+        blocks={[
+          { type: "pdf_page", page: 3 },
+          { type: "pdf_page", page: 4 },
+        ]}
+        pageUrl={(page) => `/api/library/entitlements/e1/pages/${page}`}
+      />,
+    );
+    const first = screen.getByRole("img", { name: "Strona 3" });
+    expect(first).toHaveAttribute(
+      "src",
+      "/api/library/entitlements/e1/pages/3",
+    );
+    expect(first).toHaveAttribute("loading", "lazy");
+    expect(screen.getByRole("img", { name: "Strona 4" })).toBeInTheDocument();
+  });
+
+  it("ignores PDF page blocks when no page URL builder is supplied", () => {
+    render(<ContentBlocks blocks={[{ type: "pdf_page", page: 1 }]} />);
+    expect(screen.queryByRole("img")).toBeNull();
+  });
 });

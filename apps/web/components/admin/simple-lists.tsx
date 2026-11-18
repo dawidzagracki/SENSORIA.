@@ -47,6 +47,14 @@ type CustomerDetail = {
   }>;
 };
 
+const ORDER_STATUS: Record<string, string> = {
+  paid: "Opłacone",
+  pending_payment: "Czeka na płatność",
+  payment_failed: "Płatność nieudana",
+  cancelled: "Anulowane",
+  expired: "Wygasłe",
+};
+
 function Customers() {
   const [q, setQ] = useState("");
   const [page, setPage] = useState(1);
@@ -167,8 +175,8 @@ function Customers() {
                 >
                   {o.number}
                 </Link>{" "}
-                · {o.status} · {money(o.amount_due_grosz)} ·{" "}
-                {formatDate(o.created_at)}
+                · {ORDER_STATUS[o.status] ?? o.status} ·{" "}
+                {money(o.amount_due_grosz)} · {formatDate(o.created_at)}
               </li>
             ))}
           </ul>

@@ -674,7 +674,7 @@ export function CartPageClient() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto min-h-96 max-w-screen-xl px-4 py-10 focus:outline-none"
+        className="mx-auto min-h-96 max-w-page-shell px-4 py-10 focus:outline-none"
         aria-busy="true"
       >
         <h1 className="font-display text-title text-ink">Twój koszyk</h1>
@@ -689,7 +689,7 @@ export function CartPageClient() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto max-w-screen-xl px-4 py-10 focus:outline-none"
+        className="mx-auto max-w-page-shell px-4 py-10 focus:outline-none"
       >
         <h1 className="text-title text-ink">Nie udało się wczytać koszyka</h1>
         <p role="alert" className="mt-4 text-body text-on-danger">
@@ -711,7 +711,7 @@ export function CartPageClient() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-screen-xl px-4 py-10 focus:outline-none"
+        className="mx-auto w-full max-w-page-shell px-4 py-10 focus:outline-none"
       >
         <nav
           aria-label="Okruszki nawigacyjne"
@@ -796,7 +796,7 @@ export function CartPageClient() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto w-full max-w-screen-xl px-4 py-10 focus:outline-none"
+      className="mx-auto w-full max-w-page-shell px-4 py-10 focus:outline-none"
     >
       <nav
         aria-label="Okruszki nawigacyjne"

@@ -19,7 +19,8 @@ test.skip(
   !process.env.GALLERY,
   "Uruchamiane wyłącznie do wygenerowania prezentacji.",
 );
-test.setTimeout(600_000);
+test.setTimeout(1_500_000);
+test.use({ actionTimeout: 20_000, navigationTimeout: 30_000 });
 
 const OUT = "gallery-out";
 const BASE = process.env.DEMO_URL ?? "http://localhost:8090";
@@ -124,10 +125,10 @@ const PUBLIC: Slide[] = [
     title: "Voucher na wizytę",
     path: "/sklep/konsultacja-psychologiczna",
     description:
-      "Voucher na konsultację z wyborem wariantu (online / stacjonarnie), ceną z VAT i informacją o ważności. Po zakupie voucher przychodzi mailem jako PDF z kodem QR.",
+      "Voucher na konsultację z wyborem wariantu (online / stacjonarnie), ceną i informacją o ważności. Po zakupie voucher przychodzi mailem jako PDF z kodem QR.",
     checks: [
       "Wybór wariantu",
-      "Cena brutto i VAT",
+      "Cena końcowa (VAT pokazujemy dopiero na fakturze)",
       "Informacja o najniższej cenie z 30 dni (Omnibus)",
     ],
     phone: true,
@@ -138,7 +139,7 @@ const PUBLIC: Slide[] = [
     title: "Książka papierowa",
     path: "/sklep/integracja-sensoryczna-w-codziennosci",
     description:
-      "Książka wysyłana InPostem: stan magazynowy, dostawa (paczkomat / kurier), cena z VAT 5%.",
+      "Książka wysyłana InPostem: stan magazynowy, dostawa (paczkomat / kurier), cena końcowa.",
     checks: [
       "Dostępność",
       "Logo InPost przy dostawie",
@@ -379,11 +380,11 @@ test("prezentacja: zrzuty wszystkich ekranów i PDF", async ({ browser }) => {
         title: "Koszyk",
         path: "/koszyk",
         description:
-          "Koszyk gościa (zapamiętany 30 dni, bez konta): zmiana ilości, kod rabatowy, wybór dostawy z kosztem i progiem darmowej dostawy oraz podsumowanie z VAT w jednym zwijanym wierszu.",
+          "Koszyk gościa (zapamiętany 30 dni, bez konta): zmiana ilości, kod rabatowy, wybór dostawy z kosztem i progiem darmowej dostawy oraz podsumowanie z samą ceną (VAT jest tylko na fakturze).",
         checks: [
           "Kod rabatowy",
           "Wybór dostawy z logo InPost",
-          "Rozwijany szczegół VAT",
+          "Brak podatku przy cenach — VAT na fakturze",
         ],
         run: async (p) => {
           await p.goto("/sklep/integracja-sensoryczna-w-codziennosci");
@@ -434,7 +435,7 @@ test("prezentacja: zrzuty wszystkich ekranów i PDF", async ({ browser }) => {
         title: "Podsumowanie po wyborze punktu",
         path: "/zamowienie",
         description:
-          "Wybrany Paczkomat jest zapisany w zamówieniu; podsumowanie pokazuje koszt dostawy i rozwijany VAT.",
+          "Wybrany Paczkomat jest zapisany w zamówieniu; podsumowanie pokazuje koszt dostawy i kwotę do zapłaty.",
         checks: [
           "Adres punktu odbioru",
           "Koszt dostawy",
@@ -446,11 +447,6 @@ test("prezentacja: zrzuty wszystkich ekranów i PDF", async ({ browser }) => {
             .getByRole("button", { name: "Wybierz ten punkt" })
             .click();
           await p.waitForTimeout(900);
-          await p
-            .getByText("W tym VAT (szczegóły)")
-            .first()
-            .click()
-            .catch(() => undefined);
         },
       },
       {

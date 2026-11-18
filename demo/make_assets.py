@@ -59,7 +59,7 @@ def pdf(title: str, pages: list[tuple[str, ...]], footer: str | None = None) -> 
         c.setFont("DV", 10.5)
         y -= 10
         for paragraph in body.split("\n\n"):
-            for line in textwrap.wrap(paragraph, 70):
+            for line in textwrap.wrap(paragraph, 62):
                 c.drawString(40, y, line)
                 y -= 15
             y -= 8

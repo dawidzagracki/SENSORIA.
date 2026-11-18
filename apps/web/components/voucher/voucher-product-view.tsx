@@ -102,7 +102,7 @@ function VoucherCover({ product }: { product: CatalogProductDetail }) {
         </div>
       </div>
       <figcaption className="text-center text-caption text-ink-muted">
-        Voucher przychodzi na e-mail jako plik PDF z kodem i kodem QR.
+        Voucher przychodzi na e-mail jako plik PDF z kodem QR.
       </figcaption>
     </figure>
   );

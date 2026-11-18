@@ -56,7 +56,7 @@ export async function generateMetadata({
       url: canonical,
       title: category.meta_title,
       description: category.meta_description,
-      ...(image ? { images: [{ url: image }] } : {}),
+      images: [{ url: image ?? "/og-default.png", width: 1200, height: 630 }],
     },
   };
 }

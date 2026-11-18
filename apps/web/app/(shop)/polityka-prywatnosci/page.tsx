@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getContentPage("polityka-prywatnosci");
   return {
+    alternates: { canonical: "/polityka-prywatnosci" },
     title: "Polityka prywatności | SENSORIA",
     description:
       page?.summary ??

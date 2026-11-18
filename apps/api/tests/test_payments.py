@@ -221,6 +221,7 @@ async def test_payment_flow_marks_order_paid_once_and_issues_voucher(
     data = status.json()
     assert data["status"] == "paid" and data["payment_status"] == "succeeded"
     assert data["email_masked"] == "b***@example.com"
+    assert data["delivery_grosz"] == 0 and data["discount_grosz"] == 0
     assert data["can_retry_payment"] is False
     paid_again = await client.post(f"/payments/orders/{order_id}/session?token={token}")
     assert paid_again.status_code == 409

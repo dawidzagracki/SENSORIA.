@@ -47,8 +47,11 @@ async def deep_health(session: SessionDependency) -> dict[str, object]:
 
     from sqlalchemy import func, select
 
+    from sensoria.config import get_settings
     from sensoria.modules.mail.models import MailOutbox
     from sensoria.modules.payments.models import PaymentEvent
+    from sensoria.modules.sms.models import SmsOutbox
+    from sensoria.modules.sms.provider import sms_configured
     from sensoria.modules.vouchers.models import VoucherPDFJob
 
     now = datetime.now(UTC)
@@ -71,6 +74,22 @@ async def deep_health(session: SessionDependency) -> dict[str, object]:
             )
             or 0
         )
+        sms_bad = 0
+        if sms_configured(get_settings()):
+            sms_bad = int(
+                await session.scalar(
+                    select(func.count())
+                    .select_from(SmsOutbox)
+                    .where(
+                        (SmsOutbox.status == "failed")
+                        | (
+                            SmsOutbox.status.in_(("pending", "retry"))
+                            & (SmsOutbox.next_attempt_at < now - timedelta(minutes=30))
+                        )
+                    )
+                )
+                or 0
+            )
         stuck_pdf = int(
             await session.scalar(
                 select(func.count())
@@ -95,6 +114,7 @@ async def deep_health(session: SessionDependency) -> dict[str, object]:
             ("mail_backlog", stale_mail > 0),
             ("mail_failed", failed_mail > 0),
             ("pdf_jobs_stuck", stuck_pdf > 0),
+            ("sms_problems", sms_bad > 0),
         )
         if bad
     ]
@@ -102,6 +122,7 @@ async def deep_health(session: SessionDependency) -> dict[str, object]:
         "status": "degraded" if problems else "ok",
         "problems": problems,
         "mail": {"stale": stale_mail, "failed": failed_mail},
+        "sms_problems": sms_bad,
         "voucher_pdf_stuck": stuck_pdf,
         "last_payment_event_at": last_webhook.isoformat() if last_webhook else None,
     }

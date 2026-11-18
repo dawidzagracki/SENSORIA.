@@ -33,6 +33,9 @@ git clone git@github.com:dawidzagracki/SENSORIA.git /opt/sensoria && cd /opt/sen
 
 ## 3. Konfiguracja `.env`
 
+Szczegółowa instrukcja kluczy (Stripe, poczta, SMS, InPost, Google) z testami: **`docs/podlaczenie-kluczy.md`**.
+Stan wszystkich integracji sprawdzisz w panelu: **Integracje**.
+
 ```bash
 cp .env.example .env && chmod 600 .env
 ```
@@ -48,6 +51,8 @@ Uzupełnij **wyłącznie na serwerze** (plik `.env` nie trafia do gita):
 | `SECRET_KEY` | losowy klucz ≥ 32 znaki: `openssl rand -hex 32` |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | z panelu Stripe |
 | `SMTP_*`, `MAIL_FROM` | dane dostawcy poczty |
+| `SMS_API_TOKEN`, `SMS_SENDER` | SMSAPI.pl (opcjonalne) |
+| `INPOST_SHIPX_TOKEN`, `INPOST_ORGANIZATION_ID` | nadawanie przesyłek InPost (opcjonalne) |
 | `BACKUP_PASSPHRASE_FILE` | np. `/opt/sensoria-secrets/backup.pass` (patrz pkt 8) |
 
 `SECRET_KEY` podpisuje tokeny dostępu do zamówień — **nie zmieniaj go po uruchomieniu**, bo
@@ -144,6 +149,8 @@ Zmiany schematu bazy są tylko „w przód” — jeśli migracja zawiodła, odt
 - [ ] `/api/health/deep` zwraca `ok`
 - [ ] konto właścicielki założone, logowanie do panelu działa
 - [ ] Stripe: płatność testowa BLIK/karta przechodzi, zamówienie zmienia status na „Opłacone”
+- [ ] Panel → Integracje: wszystkie wymagane pozycje „Skonfigurowane”, testowy e-mail i SMS dotarły
+- [ ] Ustawienia → „Dane nadawcy przesyłek” uzupełnione (etykiety InPost)
 - [ ] e-mail: wiadomość potwierdzająca doszła, SPF/DKIM/DMARC „pass” (nagłówki w Gmailu → „Pokaż oryginał”)
 - [ ] `company.seller.v1` uzupełnione, paragon/faktura generuje się
 - [ ] regulamin, polityka prywatności i cookies opublikowane w panelu (po weryfikacji prawnej)

@@ -34,6 +34,8 @@ class OrderStatusResponse(BaseModel):
     requires_shipping: bool
     delivery_method: str | None
     delivery_summary: str | None = None
+    delivery_grosz: int = 0
+    discount_grosz: int = 0
     items: list[OrderItemView]
     can_retry_payment: bool
     server_time: datetime

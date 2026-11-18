@@ -84,7 +84,7 @@ export function AccountBenefits() {
         Konto nie jest wymagane do zakupów. Załóż je, aby wygodnie wracać do
         swoich materiałów i zamówień.
       </p>
-      <ul className="mt-8 grid gap-4 text-body-small text-ink sm:grid-cols-3 lg:grid-cols-1">
+      <ul className="mt-8 grid gap-4 text-body-small text-ink md:grid-cols-3 lg:grid-cols-1">
         {["Biblioteka na zawsze", "Vouchery pod ręką", "Historia zamówień"].map(
           (item, index) => (
             <li className="flex items-center gap-3" key={item}>
@@ -368,7 +368,7 @@ export function AccountAuthPanel({
         ].map((tab) => (
           <button
             aria-pressed={mode === tab.id}
-            className={`min-h-control-md rounded-pill px-3 font-interface text-label font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action ${mode === tab.id ? "bg-surface text-ink shadow-subtle" : "text-ink-muted"}`}
+            className={`min-h-control-md min-w-0 rounded-pill px-1 font-interface text-caption font-bold sm:px-3 sm:text-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action ${mode === tab.id ? "bg-surface text-ink shadow-subtle" : "text-ink-muted"}`}
             key={tab.id}
             onClick={() => {
               setMode(tab.id as "login" | "register" | "code");

@@ -95,7 +95,10 @@ export function DigitalProductView({ product }: Props) {
           ) : null}
           <DigitalConsentNotice />
           <section aria-label="Dane oferty" className="space-y-4">
-            {isDiscounted && product.compare_at_price !== null ? (
+            {isDiscounted &&
+            product.compare_at_price !== null &&
+            (product.lowest_price_before_discount ??
+              product.digital?.lowest_price_before_discount) != null ? (
               <p className="inline-flex rounded-pill bg-accent-action px-3 py-2 text-label font-bold text-surface">
                 −{discountPercent(product.price, product.compare_at_price)}%
               </p>

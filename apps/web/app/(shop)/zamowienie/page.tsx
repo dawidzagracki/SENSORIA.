@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { CheckoutPage } from "@/components/checkout/checkout-page";
 
 export const metadata: Metadata = {
-  title: "Zamówienie | Sensoria",
+  title: "Zamówienie | SENSORIA",
   robots: { index: false, follow: false },
 };
 

@@ -31,6 +31,8 @@ type OrderStatus = {
   requires_shipping: boolean;
   delivery_method: string | null;
   delivery_summary?: string | null;
+  delivery_grosz?: number;
+  discount_grosz?: number;
   items: Array<{
     name: string | null;
     quantity: number;
@@ -277,7 +279,19 @@ export function ConfirmationView({
             </li>
           ))}
         </ul>
-        <p className="mt-4 flex justify-between font-bold">
+        {order.discount_grosz ? (
+          <p className="mt-3 flex justify-between text-ink">
+            <span>Rabat</span>
+            <span>−{money(order.discount_grosz)}</span>
+          </p>
+        ) : null}
+        {order.delivery_grosz ? (
+          <p className="mt-3 flex justify-between text-ink">
+            <span>Dostawa</span>
+            <span>{money(order.delivery_grosz)}</span>
+          </p>
+        ) : null}
+        <p className="mt-4 flex justify-between border-t border-border pt-3 font-bold">
           <span>Do zapłaty</span>
           <span>{money(order.amount_due_grosz)}</span>
         </p>

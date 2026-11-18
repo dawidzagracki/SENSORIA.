@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AccountShell } from "@/components/account/account-shell";
 import {
   useCallback,
   useEffect,
@@ -370,331 +371,241 @@ export function AccountDataView() {
     : "";
 
   return (
-    <main id="main-content" className="min-h-[60vh] bg-surface text-ink">
-      <section className="relative overflow-hidden px-4 pb-7 pt-8 sm:px-8 sm:pb-9 sm:pt-10">
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-52 bg-gradient-to-r from-surface via-surface-muted to-accent/10"
-        />
-        <div className="relative mx-auto max-w-page-shell">
-          <p className="text-label font-bold tracking-caps text-accent-action">
-            TWOJE KONTO
+    <AccountShell
+      active="data"
+      contactEmail={profile?.contact_email}
+      contactPhone={profile?.contact_phone}
+      contentLabel="Dane i zgody"
+      customerName={fullName || null}
+      firstPurchaseAt={profile?.first_purchase_at}
+      title="Dane i zgody"
+    >
+      <div className="space-y-4 pb-24">
+        {error && (
+          <p
+            role="alert"
+            className="rounded-control bg-danger px-4 py-3 text-on-danger"
+          >
+            {error}
           </p>
-          <h1 className="mt-3 font-display text-title font-bold md:text-display">
-            Dane i zgody
-          </h1>
-          <div className="mt-8 grid gap-8 lg:grid-cols-[260px_minmax(0,1fr)] lg:gap-8">
-            <aside className="space-y-5">
-              <section className="rounded-card bg-surface-muted p-4">
-                {loading ? (
-                  <p role="status">Ładowanie danych konta…</p>
-                ) : profile ? (
-                  <div className="flex items-center gap-3">
-                    <span
-                      aria-hidden="true"
-                      className="grid size-11 shrink-0 place-items-center rounded-full bg-accent-action font-bold text-surface"
-                    >
-                      {initials}
-                    </span>
-                    <div className="min-w-0">
-                      <p className="truncate font-bold">{fullName}</p>
-                      <p className="text-body-small text-ink-muted">
-                        Klientka od {monthYear(profile.first_purchase_at)}
-                      </p>
-                    </div>
-                  </div>
-                ) : null}
-              </section>
-              <nav aria-label="Nawigacja konta" className="grid gap-1">
-                {[
-                  ["Moja biblioteka", "/konto/biblioteka"],
-                  ["Moje vouchery", "/konto/vouchery"],
-                  ["Zamówienia", "/konto/zamowienia"],
-                  ["Dane i adresy", "/konto/dane"],
-                ].map(([label, href]) => (
-                  <Link
-                    key={href}
-                    href={href}
-                    aria-current={href === "/konto/dane" ? "page" : undefined}
-                    className={`min-h-control-sm rounded-control px-3 py-3 text-label focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action ${href === "/konto/dane" ? "bg-ink text-surface" : "hover:bg-surface-muted"}`}
-                  >
-                    {label}
-                  </Link>
-                ))}
-                <Link
-                  href="#zgody"
-                  className="min-h-control-sm rounded-control px-3 py-3 text-label hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action"
+        )}
+        {status && (
+          <p
+            role="status"
+            className="rounded-control bg-success px-4 py-3 text-on-success"
+          >
+            {status}
+          </p>
+        )}
+        {loading ? (
+          <div
+            role="status"
+            className="rounded-card border border-border bg-surface p-6"
+          >
+            Ładowanie zapisanych danych…
+          </div>
+        ) : error && !profile ? (
+          <section className="rounded-card border border-border bg-surface p-6">
+            <p>Nie udało się pobrać danych konta.</p>
+            <Button
+              className="mt-4"
+              onClick={() => setRetry((value) => value + 1)}
+            >
+              Spróbuj ponownie
+            </Button>
+          </section>
+        ) : (
+          profile && (
+            <>
+              <form
+                onSubmit={(event) => void savePersonal(event)}
+                className="rounded-card border border-border bg-surface p-5 sm:p-6"
+              >
+                <h2 className="text-subtitle font-bold">Dane osobowe</h2>
+                <p className="mt-2 text-body-small text-ink-muted">
+                  Używamy ich tylko do realizacji zamówień i wystawiania
+                  dokumentów.
+                </p>
+                <div className="mt-5 grid gap-4 md:grid-cols-2">
+                  <label className="block text-label">
+                    Imię
+                    <input
+                      required
+                      autoComplete="given-name"
+                      value={draft.first_name}
+                      onChange={(event) =>
+                        setDraft({
+                          ...draft,
+                          first_name: event.target.value,
+                        })
+                      }
+                      className="mt-2 min-h-touch w-full rounded-control border border-border bg-surface px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action"
+                    />
+                  </label>
+                  <label className="block text-label">
+                    Nazwisko
+                    <input
+                      required
+                      autoComplete="family-name"
+                      value={draft.last_name}
+                      onChange={(event) =>
+                        setDraft({
+                          ...draft,
+                          last_name: event.target.value,
+                        })
+                      }
+                      className="mt-2 min-h-touch w-full rounded-control border border-border bg-surface px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action"
+                    />
+                  </label>
+                  <label className="block text-label">
+                    Adres e-mail
+                    <input
+                      type="email"
+                      autoComplete="email"
+                      value={emailDraft}
+                      onChange={(event) => setEmailDraft(event.target.value)}
+                      className="mt-2 min-h-touch w-full rounded-control border border-border bg-surface px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action"
+                      aria-describedby="email-change-help"
+                    />
+                  </label>
+                  <label className="block text-label">
+                    Telefon
+                    <input
+                      type="tel"
+                      autoComplete="tel"
+                      value={draft.phone}
+                      onChange={(event) =>
+                        setDraft({ ...draft, phone: event.target.value })
+                      }
+                      className="mt-2 min-h-touch w-full rounded-control border border-border bg-surface px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action"
+                    />
+                  </label>
+                </div>
+                <p
+                  id="email-change-help"
+                  className="mt-3 text-body-small text-ink-muted"
                 >
-                  Zgody i prywatność
-                </Link>
-              </nav>
-              <section className="rounded-card border border-dashed border-border p-4">
-                <h2 className="font-bold">Potrzebujesz pomocy?</h2>
-                {profile?.contact_email || profile?.contact_phone ? (
-                  <div className="mt-2 space-y-1 text-body-small text-ink-muted">
-                    {profile.contact_email && (
-                      <p>
-                        <a
-                          className="underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action"
-                          href={`mailto:${profile.contact_email}`}
-                        >
-                          {profile.contact_email}
-                        </a>
-                      </p>
-                    )}
-                    {profile.contact_phone && (
-                      <p>
-                        <a
-                          className="underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action"
-                          href={`tel:${profile.contact_phone}`}
-                        >
-                          {profile.contact_phone}
-                        </a>
-                      </p>
-                    )}
-                  </div>
-                ) : (
-                  <p className="mt-2 text-body-small text-ink-muted">
-                    Napisz do nas przez formularz w centrum pomocy.
+                  Zmiana e-maila wymaga ponownego logowania oraz potwierdzenia
+                  nowego adresu. Do tego czasu obowiązuje {profile.email}.
+                </p>
+                {profile.pending_email && (
+                  <p role="status" className="mt-2 text-body-small">
+                    Oczekuje na potwierdzenie: {profile.pending_email}
                   </p>
                 )}
-              </section>
-            </aside>
-
-            <div className="min-w-0 space-y-4 pb-24">
-              {error && (
-                <p
-                  role="alert"
-                  className="rounded-control bg-danger px-4 py-3 text-on-danger"
-                >
-                  {error}
-                </p>
-              )}
-              {status && (
-                <p
-                  role="status"
-                  className="rounded-control bg-success px-4 py-3 text-on-success"
-                >
-                  {status}
-                </p>
-              )}
-              {loading ? (
-                <div
-                  role="status"
-                  className="rounded-card border border-border bg-surface p-6"
-                >
-                  Ładowanie zapisanych danych…
-                </div>
-              ) : error && !profile ? (
-                <section className="rounded-card border border-border bg-surface p-6">
-                  <p>Nie udało się pobrać danych konta.</p>
+                <div className="mt-4 flex flex-wrap gap-3">
                   <Button
-                    className="mt-4"
-                    onClick={() => setRetry((value) => value + 1)}
+                    type="submit"
+                    variant="secondary"
+                    disabled={busy || !dirty}
+                    loading={busy}
                   >
-                    Spróbuj ponownie
+                    Zapisz dane
                   </Button>
-                </section>
-              ) : (
-                profile && (
-                  <>
-                    <form
-                      onSubmit={(event) => void savePersonal(event)}
-                      className="rounded-card border border-border bg-surface p-5 sm:p-6"
-                    >
-                      <h2 className="text-subtitle font-bold">Dane osobowe</h2>
-                      <p className="mt-2 text-body-small text-ink-muted">
-                        Używamy ich tylko do realizacji zamówień i wystawiania
-                        dokumentów.
-                      </p>
-                      <div className="mt-5 grid gap-4 md:grid-cols-2">
-                        <label className="block text-label">
-                          Imię
-                          <input
-                            required
-                            autoComplete="given-name"
-                            value={draft.first_name}
-                            onChange={(event) =>
-                              setDraft({
-                                ...draft,
-                                first_name: event.target.value,
-                              })
-                            }
-                            className="mt-2 min-h-touch w-full rounded-control border border-border bg-surface px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action"
-                          />
-                        </label>
-                        <label className="block text-label">
-                          Nazwisko
-                          <input
-                            required
-                            autoComplete="family-name"
-                            value={draft.last_name}
-                            onChange={(event) =>
-                              setDraft({
-                                ...draft,
-                                last_name: event.target.value,
-                              })
-                            }
-                            className="mt-2 min-h-touch w-full rounded-control border border-border bg-surface px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action"
-                          />
-                        </label>
-                        <label className="block text-label">
-                          Adres e-mail
-                          <input
-                            type="email"
-                            autoComplete="email"
-                            value={emailDraft}
-                            onChange={(event) =>
-                              setEmailDraft(event.target.value)
-                            }
-                            className="mt-2 min-h-touch w-full rounded-control border border-border bg-surface px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action"
-                            aria-describedby="email-change-help"
-                          />
-                        </label>
-                        <label className="block text-label">
-                          Telefon
-                          <input
-                            type="tel"
-                            autoComplete="tel"
-                            value={draft.phone}
-                            onChange={(event) =>
-                              setDraft({ ...draft, phone: event.target.value })
-                            }
-                            className="mt-2 min-h-touch w-full rounded-control border border-border bg-surface px-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action"
-                          />
-                        </label>
-                      </div>
-                      <p
-                        id="email-change-help"
-                        className="mt-3 text-body-small text-ink-muted"
-                      >
-                        Zmiana e-maila wymaga ponownego logowania oraz
-                        potwierdzenia nowego adresu. Do tego czasu obowiązuje{" "}
-                        {profile.email}.
-                      </p>
-                      {profile.pending_email && (
-                        <p role="status" className="mt-2 text-body-small">
-                          Oczekuje na potwierdzenie: {profile.pending_email}
-                        </p>
-                      )}
-                      <div className="mt-4 flex flex-wrap gap-3">
-                        <Button
-                          type="submit"
-                          variant="secondary"
-                          disabled={busy || !dirty}
-                          loading={busy}
-                        >
-                          Zapisz dane
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="text"
-                          disabled={busy || !dirty}
-                          onClick={cancelPersonal}
-                        >
-                          Anuluj
-                        </Button>
-                        <Button
-                          type="button"
-                          variant="secondary"
-                          disabled={busy || emailDraft === profile.email}
-                          loading={busy}
-                          onClick={() => void requestEmailChange()}
-                        >
-                          Wyślij potwierdzenie e-maila
-                        </Button>
-                      </div>
-                    </form>
+                  <Button
+                    type="button"
+                    variant="text"
+                    disabled={busy || !dirty}
+                    onClick={cancelPersonal}
+                  >
+                    Anuluj
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    disabled={busy || emailDraft === profile.email}
+                    loading={busy}
+                    onClick={() => void requestEmailChange()}
+                  >
+                    Wyślij potwierdzenie e-maila
+                  </Button>
+                </div>
+              </form>
 
-                    <section className="rounded-card border border-border bg-surface p-5 sm:p-6">
-                      <h2 className="text-subtitle font-bold">
-                        Adresy dostawy
-                      </h2>
-                      <p className="mt-2 text-body-small text-ink-muted">
-                        Możesz zapisać kilka adresów — wybierzesz je jednym
-                        kliknięciem przy zamówieniu.
-                      </p>
-                      <div className="mt-4 space-y-3">
-                        {profile.addresses.map((address) => (
-                          <article
-                            key={address.id}
-                            className={`flex flex-col gap-4 rounded-card border p-4 md:flex-row md:items-center md:justify-between ${address.is_default ? "border-accent-action bg-surface-muted" : "border-border"}`}
-                          >
-                            <div className="min-w-0">
-                              <div className="flex flex-wrap items-center gap-2">
-                                <h3 className="font-bold">{address.label}</h3>
-                                {address.is_default && (
-                                  <span className="shrink-0 whitespace-nowrap rounded-full bg-accent-action px-3 py-1 text-caption font-bold text-surface">
-                                    DOMYŚLNY
-                                  </span>
-                                )}
-                              </div>
-                              <p className="mt-1 break-words text-body-small text-ink-muted">
-                                {address.address_type === "parcel_locker"
-                                  ? `Paczkomat ${address.code} · ${address.street}, ${address.postal_code} ${address.city}`
-                                  : `${address.street}, ${address.postal_code} ${address.city}`}
-                              </p>
-                              <p className="mt-1 text-caption text-ink-muted">
-                                Zapisane na koncie; zmiana nie edytuje
-                                historycznych zamówień.
-                              </p>
-                            </div>
-                            <div className="flex shrink-0 flex-wrap gap-2">
-                              <Button
-                                size="sm"
-                                variant="secondary"
-                                disabled={busy}
-                                onClick={() => openAddress(address)}
-                              >
-                                Edytuj
-                              </Button>
-                              {!address.is_default && (
-                                <Button
-                                  size="sm"
-                                  variant="secondary"
-                                  disabled={busy}
-                                  onClick={() =>
-                                    void addressAction(address.id, "default")
-                                  }
-                                >
-                                  Ustaw domyślny
-                                </Button>
-                              )}
-                              <Button
-                                size="sm"
-                                variant="text"
-                                disabled={busy}
-                                onClick={() =>
-                                  void addressAction(address.id, "delete")
-                                }
-                              >
-                                Usuń
-                              </Button>
-                            </div>
-                          </article>
-                        ))}
+              <section className="rounded-card border border-border bg-surface p-5 sm:p-6">
+                <h2 className="text-subtitle font-bold">Adresy dostawy</h2>
+                <p className="mt-2 text-body-small text-ink-muted">
+                  Możesz zapisać kilka adresów — wybierzesz je jednym
+                  kliknięciem przy zamówieniu.
+                </p>
+                <div className="mt-4 space-y-3">
+                  {profile.addresses.map((address) => (
+                    <article
+                      key={address.id}
+                      className={`flex flex-col gap-4 rounded-card border p-4 md:flex-row md:items-center md:justify-between ${address.is_default ? "border-accent-action bg-surface-muted" : "border-border"}`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <h3 className="font-bold">{address.label}</h3>
+                          {address.is_default && (
+                            <span className="shrink-0 whitespace-nowrap rounded-full bg-accent-action px-3 py-1 text-caption font-bold text-surface">
+                              DOMYŚLNY
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 break-words text-body-small text-ink-muted">
+                          {address.address_type === "parcel_locker"
+                            ? `Paczkomat ${address.code} · ${address.street}, ${address.postal_code} ${address.city}`
+                            : `${address.street}, ${address.postal_code} ${address.city}`}
+                        </p>
+                        <p className="mt-1 text-caption text-ink-muted">
+                          Zapisane na koncie; zmiana nie edytuje historycznych
+                          zamówień.
+                        </p>
                       </div>
-                      <Button
-                        className="mt-4"
-                        variant="secondary"
-                        disabled={busy}
-                        onClick={() => openAddress()}
-                      >
-                        + Dodaj adres
-                      </Button>
-                      <p className="mt-3 text-caption text-ink-muted">
-                        Zapisywanie i usuwanie adresu działa od razu. „Anuluj”
-                        na pasku poniżej dotyczy wyłącznie danych osobowych.
-                      </p>
-                    </section>
-                  </>
-                )
-              )}
-              {profile && !loading && <PrivacyControls email={profile.email} />}
-            </div>
-          </div>
-        </div>
-      </section>
+                      <div className="flex shrink-0 flex-wrap gap-2">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          disabled={busy}
+                          onClick={() => openAddress(address)}
+                        >
+                          Edytuj
+                        </Button>
+                        {!address.is_default && (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            disabled={busy}
+                            onClick={() =>
+                              void addressAction(address.id, "default")
+                            }
+                          >
+                            Ustaw domyślny
+                          </Button>
+                        )}
+                        <Button
+                          size="sm"
+                          variant="text"
+                          disabled={busy}
+                          onClick={() =>
+                            void addressAction(address.id, "delete")
+                          }
+                        >
+                          Usuń
+                        </Button>
+                      </div>
+                    </article>
+                  ))}
+                </div>
+                <Button
+                  className="mt-4"
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => openAddress()}
+                >
+                  + Dodaj adres
+                </Button>
+                <p className="mt-3 text-caption text-ink-muted">
+                  Zapisywanie i usuwanie adresu działa od razu. „Anuluj” na
+                  pasku poniżej dotyczy wyłącznie danych osobowych.
+                </p>
+              </section>
+            </>
+          )
+        )}
+        {profile && !loading && <PrivacyControls email={profile.email} />}
+      </div>
       {dirty && (
         <div className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-surface/95 p-3 backdrop-blur sm:px-8">
           <div className="mx-auto flex max-w-page-shell flex-wrap items-center justify-between gap-3">
@@ -893,6 +804,6 @@ export function AccountDataView() {
           </div>
         </form>
       </dialog>
-    </main>
+    </AccountShell>
   );
 }

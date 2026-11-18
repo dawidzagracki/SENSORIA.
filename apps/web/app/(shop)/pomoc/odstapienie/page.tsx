@@ -4,6 +4,7 @@ import { SupportCaseForm } from "@/components/support/support-case-form";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
+  alternates: { canonical: "/pomoc/odstapienie" },
   title: "Odstąpienie od umowy | SENSORIA",
   description:
     "Jak odstąpić od umowy w ciągu 14 dni i kiedy prawo odstąpienia nie przysługuje.",

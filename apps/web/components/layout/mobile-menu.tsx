@@ -40,6 +40,7 @@ export function MobileMenu({
       <Button
         aria-controls={dialogId}
         aria-expanded={open}
+        className="!min-h-touch !px-4 !py-2"
         onClick={() => setOpen(true)}
         variant="secondary"
       >

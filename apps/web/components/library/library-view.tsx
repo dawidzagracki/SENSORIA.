@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AccountShell } from "@/components/account/account-shell";
 import { useEffect, useState } from "react";
 import { Alert } from "@/components/ui/alert";
 import { DownloadButton } from "@/components/library/download-button";
@@ -49,42 +50,13 @@ export function LibraryView() {
   }, []);
 
   return (
-    <main
-      id="main-content"
-      tabIndex={-1}
-      className="mx-auto w-full max-w-page-shell min-w-0 px-4 py-10 focus:outline-none sm:py-14"
+    <AccountShell
+      active="library"
+      contentLabel="Biblioteka"
+      lookupProfile
+      subtitle="E-booki, kursy i audiobooki, które kupiłaś. Czytasz i słuchasz w przeglądarce, a pliki PDF możesz pobrać."
+      title="Moja biblioteka"
     >
-      <p className="text-caption font-bold tracking-wide text-accent-action">
-        TWOJE KONTO
-      </p>
-      <h1 className="mt-2 font-display text-title text-ink">Moja biblioteka</h1>
-      <p className="mt-3 max-w-content text-body text-ink-muted">
-        E-booki, kursy i audiobooki, które kupiłaś. Czytasz i słuchasz w
-        przeglądarce, a pliki PDF możesz pobrać.
-      </p>
-      <nav
-        aria-label="Konto"
-        className="mt-6 flex flex-wrap gap-4 text-body-small"
-      >
-        <Link
-          className="min-h-touch py-3 text-accent-action underline"
-          href="/konto/zamowienia"
-        >
-          Zamówienia
-        </Link>
-        <Link
-          className="min-h-touch py-3 text-accent-action underline"
-          href="/konto/vouchery"
-        >
-          Vouchery
-        </Link>
-        <Link
-          className="min-h-touch py-3 text-accent-action underline"
-          href="/konto/dane"
-        >
-          Dane i zgody
-        </Link>
-      </nav>
       {error ? (
         <div className="mt-6">
           <Alert variant="error">{error}</Alert>
@@ -96,7 +68,7 @@ export function LibraryView() {
         </p>
       ) : null}
       {rows && rows.length === 0 ? (
-        <section className="mt-8 rounded-card border border-border bg-surface-muted p-8">
+        <section className="rounded-card border border-border bg-surface-muted p-8">
           <h2 className="font-display text-subtitle text-ink">
             Biblioteka jest jeszcze pusta
           </h2>
@@ -113,7 +85,7 @@ export function LibraryView() {
         </section>
       ) : null}
       {rows && rows.length > 0 ? (
-        <ul className="mt-8 grid gap-5 sm:grid-cols-2">
+        <ul className="grid gap-5 md:grid-cols-2">
           {rows.map(({ item, files }) => {
             const percent =
               item.chapters_total > 0
@@ -189,6 +161,6 @@ export function LibraryView() {
           })}
         </ul>
       ) : null}
-    </main>
+    </AccountShell>
   );
 }

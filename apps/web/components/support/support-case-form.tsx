@@ -131,8 +131,9 @@ export function SupportCaseForm({
       {noAccess ? (
         <div className="mt-4 space-y-3">
           <Alert variant="info">
-            Zgłoszenie dotyczy konkretnego zamówienia. Zaloguj się albo wejdź tu
-            z linku w wiadomości e-mail po zakupie.
+            Zgłoszenie dotyczy konkretnego zamówienia. Zaloguj się — także bez
+            konta, kodem wysłanym na e-mail z zamówienia — albo wejdź tu z linku
+            w wiadomości po zakupie.
           </Alert>
           <Link
             className="inline-flex min-h-touch items-center rounded-pill bg-accent-action px-6 text-label font-bold text-surface"

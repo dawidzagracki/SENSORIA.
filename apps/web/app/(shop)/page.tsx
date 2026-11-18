@@ -14,9 +14,11 @@ import { ApiError } from "@/lib/api";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Sensoria Terapia — Anna Parakiewicz",
+  title:
+    "SENSORIA — Terapia Anna Parakiewicz | wizyty, książki, audiobooki, kursy",
+  alternates: { canonical: "/" },
   description:
-    "Vouchery na wizyty, książki, audiobooki i kursy przygotowane przez zespół Sensoria.",
+    "Vouchery na wizyty, książki, audiobooki i kursy przygotowane przez zespół SENSORIA.",
 };
 
 async function loadKind(kind: string): Promise<CatalogListResponse> {

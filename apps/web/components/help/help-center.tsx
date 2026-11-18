@@ -6,7 +6,7 @@ import { Accordion } from "@/components/ui/accordion";
 import { Alert } from "@/components/ui/alert";
 import { apiJson } from "@/lib/client-api";
 
-type Help = {
+export type Help = {
   query: string;
   total: number;
   categories: Array<{
@@ -16,12 +16,17 @@ type Help = {
   contact: { email: string | null; phone: string | null };
 };
 
-export function HelpCenter() {
+export function HelpCenter({ initial = null }: { initial?: Help | null }) {
   const [query, setQuery] = useState("");
-  const [data, setData] = useState<Help | null>(null);
+  const [data, setData] = useState<Help | null>(initial);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    // The server already rendered the unfiltered list; only fetch on a search.
+    if (!query && initial) {
+      setData(initial);
+      return;
+    }
     const timer = window.setTimeout(
       async () => {
         try {
@@ -38,7 +43,7 @@ export function HelpCenter() {
       query ? 250 : 0,
     );
     return () => window.clearTimeout(timer);
-  }, [query]);
+  }, [query, initial]);
 
   return (
     <main

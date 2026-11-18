@@ -8,6 +8,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getContentPage("dostawa-i-platnosci");
   return {
+    alternates: { canonical: "/dostawa-i-platnosci" },
     title: "Dostawa i płatności | SENSORIA",
     description:
       page?.summary ?? "Koszty i czas dostawy oraz dostępne metody płatności.",

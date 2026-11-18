@@ -559,7 +559,7 @@ export function CheckoutPage() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-screen-xl px-4 py-16"
+        className="mx-auto w-full max-w-page-shell px-4 py-16"
         aria-busy="true"
       >
         <h1 className="font-display text-title text-ink">Zamówienie</h1>
@@ -571,7 +571,7 @@ export function CheckoutPage() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-screen-xl px-4 py-16"
+        className="mx-auto w-full max-w-page-shell px-4 py-16"
       >
         <h1 className="font-display text-title text-ink">
           Nie udało się wczytać zamówienia
@@ -592,7 +592,7 @@ export function CheckoutPage() {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto w-full max-w-screen-xl px-4 py-16"
+        className="mx-auto w-full max-w-page-shell px-4 py-16"
       >
         <h1 className="font-display text-title text-ink">
           Twój koszyk jest pusty
@@ -610,7 +610,7 @@ export function CheckoutPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="mx-auto w-full max-w-screen-xl min-w-0 px-4 py-8 focus:outline-none sm:py-12"
+      className="mx-auto w-full max-w-page-shell min-w-0 px-4 py-8 focus:outline-none sm:py-12"
     >
       <nav
         aria-label="Okruszki nawigacyjne"

@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { AccountShell } from "@/components/account/account-shell";
 import Image from "next/image";
 import type { FormEvent } from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -123,51 +124,6 @@ function warningCopy(days: number) {
 
 function apiPath(path: string) {
   return API_URL ? `${API_URL}${path}` : path;
-}
-
-function AccountNavigation({ voucherCount }: { voucherCount: number }) {
-  return (
-    <nav
-      aria-label="Nawigacja konta"
-      className="rounded-card border border-border bg-surface p-5 shadow-card"
-    >
-      <ul className="space-y-2">
-        <li>
-          <span
-            aria-disabled="true"
-            className="flex min-h-touch items-center justify-between rounded-control px-3 text-body text-ink-muted"
-          >
-            <span>Moja biblioteka</span>
-          </span>
-        </li>
-        <li>
-          <Link
-            aria-current="page"
-            className="flex min-h-touch items-center justify-between rounded-control border border-accent/30 bg-accent/10 px-3 font-semibold text-body text-ink focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
-            href="/konto/vouchery"
-          >
-            <span>Moje vouchery</span>
-            <span
-              aria-label={`${voucherCount} aktywne vouchery`}
-              className="rounded-full bg-accent-action px-2 py-1 text-caption text-surface"
-            >
-              {voucherCount}
-            </span>
-          </Link>
-        </li>
-        {["Zamówienia", "Dane i adresy", "Zgody i prywatność"].map((label) => (
-          <li key={label}>
-            <span
-              aria-disabled="true"
-              className="flex min-h-touch items-center rounded-control px-3 text-body text-ink-muted"
-            >
-              {label}
-            </span>
-          </li>
-        ))}
-      </ul>
-    </nav>
-  );
 }
 
 export function MyVouchersView() {
@@ -408,311 +364,249 @@ export function MyVouchersView() {
   }
 
   return (
-    <main className="min-h-screen bg-surface-muted text-ink">
-      <section className="bg-gradient-to-br from-surface-muted to-surface px-4 py-10 md:px-8 md:py-14">
-        <div className="mx-auto max-w-page-shell">
-          <p className="text-caption font-bold tracking-wide text-accent-action">
-            TWOJE KONTO
-          </p>
-          <h1 className="mt-2 font-display text-title font-bold md:text-display">
-            Moje vouchery
-          </h1>
-          <p className="mt-3 max-w-prose text-body text-ink-muted">
-            Twoje kody, terminy i informacje o realizacji w jednym miejscu.
-          </p>
-          <div className="mt-4">
-            <PurchaseLinkingNotice />
-          </div>
+    <AccountShell
+      active="vouchers"
+      contactEmail={data?.contact_email}
+      contactPhone={data?.contact_phone}
+      contentLabel="Lista voucherów"
+      customerName={data?.customer_name ?? null}
+      firstPurchaseAt={data?.first_purchase_at}
+      heroExtra={<PurchaseLinkingNotice />}
+      subtitle="Twoje kody, terminy i informacje o realizacji w jednym miejscu."
+      title="Moje vouchery"
+      voucherCount={data?.usable_count ?? 0}
+    >
+      {data?.purchase_history_notice ? (
+        <p
+          className="mb-4 rounded-control border border-border bg-surface p-4 text-body-small text-ink-muted"
+          role="status"
+        >
+          Po potwierdzeniu adresu e-mail zobaczysz tutaj swoje wcześniejsze
+          zakupy.
+        </p>
+      ) : null}
+      {loading ? (
+        <p
+          aria-live="polite"
+          className="rounded-card border border-border bg-surface p-8 text-center"
+        >
+          Ładuję Twoje vouchery…
+        </p>
+      ) : null}
+      {error ? (
+        <div
+          className="rounded-card border border-border bg-surface p-6"
+          role="alert"
+        >
+          <h2 className="font-semibold">
+            Nie udało się otworzyć listy voucherów
+          </h2>
+          <p className="mt-2 text-body text-ink-muted">{error}</p>
+          {error.includes("Zaloguj się") ? (
+            <p className="mt-4 text-caption text-ink-muted">
+              Logowanie klientki nie jest jeszcze dostępne w tej wersji sklepu.
+            </p>
+          ) : (
+            <Button
+              className="mt-4"
+              onClick={() => setRefreshKey((current) => current + 1)}
+              variant="secondary"
+            >
+              Spróbuj ponownie
+            </Button>
+          )}
         </div>
-      </section>
-      <div className="mx-auto grid max-w-page-shell gap-8 px-4 py-8 md:px-8 lg:grid-cols-[17rem_minmax(0,1fr)] lg:py-12">
-        <aside className="space-y-4">
-          <section
-            aria-label="Profil klientki"
-            className="flex items-center gap-3 rounded-card border border-border bg-surface p-5 shadow-card"
+      ) : null}
+      {!loading && !error && data?.items.length === 0 ? (
+        <div className="rounded-card border border-border bg-surface p-8 text-center">
+          <h2 className="font-display text-subtitle font-bold">
+            Nie masz jeszcze voucherów
+          </h2>
+          <p className="mt-2 text-body text-ink-muted">
+            Kup voucher na wizytę, aby jego kod i termin były dostępne tutaj.
+          </p>
+          <Link
+            className="mt-5 inline-flex min-h-touch items-center rounded-pill bg-accent-action px-5 font-semibold text-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+            href="/sklep?typ=voucher"
           >
+            Zobacz vouchery
+          </Link>
+        </div>
+      ) : null}
+      {!loading && !error && data && data.items.length > 0 ? (
+        <>
+          {nearestWarning !== undefined ? (
             <div
-              aria-hidden="true"
-              className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent/10 font-bold text-accent-action"
-            >
-              {initials(data?.customer_name ?? null)}
-            </div>
-            <div className="min-w-0">
-              <p className="break-words font-semibold">{displayName}</p>
-              <p className="text-caption text-ink-muted">
-                Klientka od {monthYear(data?.first_purchase_at ?? null)}
-              </p>
-            </div>
-          </section>
-          <AccountNavigation voucherCount={data?.usable_count ?? 0} />
-          <section className="rounded-card border border-border bg-surface p-5">
-            <h2 className="font-semibold">Potrzebujesz pomocy?</h2>
-            {data?.contact_email ? (
-              <a
-                className="mt-2 block break-all text-body text-accent-action underline"
-                href={`mailto:${data.contact_email}`}
-              >
-                {data.contact_email}
-              </a>
-            ) : (
-              <p className="mt-2 text-body text-ink-muted">
-                Napisz do nas przez formularz w centrum pomocy.
-              </p>
-            )}
-            {data?.contact_phone ? (
-              <a
-                className="mt-1 block text-body text-accent-action underline"
-                href={`tel:${data.contact_phone}`}
-              >
-                {data.contact_phone}
-              </a>
-            ) : null}
-            <a
-              className="mt-3 inline-block text-body-small font-semibold text-accent-action underline"
-              href="/pomoc"
-            >
-              Centrum pomocy
-            </a>
-          </section>
-        </aside>
-        <section aria-label="Lista voucherów" className="min-w-0">
-          {data?.purchase_history_notice ? (
-            <p
-              className="mb-4 rounded-control border border-border bg-surface p-4 text-body-small text-ink-muted"
+              className="mb-6 rounded-card border border-accent/30 bg-accent/10 p-4 md:p-5"
               role="status"
             >
-              Po potwierdzeniu adresu e-mail zobaczysz tutaj swoje wcześniejsze
-              zakupy.
-            </p>
-          ) : null}
-          {loading ? (
-            <p
-              aria-live="polite"
-              className="rounded-card border border-border bg-surface p-8 text-center"
-            >
-              Ładuję Twoje vouchery…
-            </p>
-          ) : null}
-          {error ? (
-            <div
-              className="rounded-card border border-border bg-surface p-6"
-              role="alert"
-            >
-              <h2 className="font-semibold">
-                Nie udało się otworzyć listy voucherów
-              </h2>
-              <p className="mt-2 text-body text-ink-muted">{error}</p>
-              {error.includes("Zaloguj się") ? (
-                <p className="mt-4 text-caption text-ink-muted">
-                  Logowanie klientki nie jest jeszcze dostępne w tej wersji
-                  sklepu.
-                </p>
-              ) : (
-                <Button
-                  className="mt-4"
-                  onClick={() => setRefreshKey((current) => current + 1)}
-                  variant="secondary"
-                >
-                  Spróbuj ponownie
-                </Button>
-              )}
+              <p className="font-semibold">
+                {warningCopy(nearestWarning)}. Jeśli nie zdążysz umówić wizyty,
+                napisz do nas — wspólnie omówimy możliwości. Nic nie przepada
+                bez rozmowy. Sama prośba nie zmienia terminu.
+              </p>
             </div>
           ) : null}
-          {!loading && !error && data?.items.length === 0 ? (
-            <div className="rounded-card border border-border bg-surface p-8 text-center">
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
               <h2 className="font-display text-subtitle font-bold">
-                Nie masz jeszcze voucherów
+                Twoje vouchery
               </h2>
-              <p className="mt-2 text-body text-ink-muted">
-                Kup voucher na wizytę, aby jego kod i termin były dostępne
-                tutaj.
+              <p className="mt-1 text-caption text-ink-muted">
+                {data.total_count}{" "}
+                {data.total_count === 1
+                  ? "voucher"
+                  : data.total_count >= 2 && data.total_count <= 4
+                    ? "vouchery"
+                    : "voucherów"}{" "}
+                w historii
               </p>
-              <Link
-                className="mt-5 inline-flex min-h-touch items-center rounded-pill bg-accent-action px-5 font-semibold text-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
-                href="/sklep?typ=voucher"
-              >
-                Zobacz vouchery
-              </Link>
             </div>
-          ) : null}
-          {!loading && !error && data && data.items.length > 0 ? (
-            <>
-              {nearestWarning !== undefined ? (
-                <div
-                  className="mb-6 rounded-card border border-accent/30 bg-accent/10 p-4 md:p-5"
-                  role="status"
+            <p className="text-caption text-ink-muted">
+              Licznik aktywnych i dostępnych: {data.usable_count}
+            </p>
+          </div>
+          <div className="grid gap-5 xl:grid-cols-2">
+            {data.items.map((voucher) => {
+              const isHistorical =
+                voucher.status === "redeemed" ||
+                voucher.status === "expired" ||
+                voucher.status === "cancelled";
+              return (
+                <article
+                  className={`relative min-w-0 overflow-hidden rounded-card border border-accent/20 p-5 shadow-card ${isHistorical ? "bg-surface" : "bg-gradient-to-br from-surface-muted to-surface"}`}
+                  key={voucher.id}
                 >
-                  <p className="font-semibold">
-                    {warningCopy(nearestWarning)}. Jeśli nie zdążysz umówić
-                    wizyty, napisz do nas — wspólnie omówimy możliwości. Nic nie
-                    przepada bez rozmowy. Sama prośba nie zmienia terminu.
-                  </p>
-                </div>
-              ) : null}
-              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
-                <div>
-                  <h2 className="font-display text-subtitle font-bold">
-                    Twoje vouchery
-                  </h2>
-                  <p className="mt-1 text-caption text-ink-muted">
-                    {data.total_count}{" "}
-                    {data.total_count === 1
-                      ? "voucher"
-                      : data.total_count >= 2 && data.total_count <= 4
-                        ? "vouchery"
-                        : "voucherów"}{" "}
-                    w historii
-                  </p>
-                </div>
-                <p className="text-caption text-ink-muted">
-                  Licznik aktywnych i dostępnych: {data.usable_count}
-                </p>
-              </div>
-              <div className="grid gap-5 xl:grid-cols-2">
-                {data.items.map((voucher) => {
-                  const isHistorical =
-                    voucher.status === "redeemed" ||
-                    voucher.status === "expired" ||
-                    voucher.status === "cancelled";
-                  return (
-                    <article
-                      className={`relative min-w-0 overflow-hidden rounded-card border border-accent/20 p-5 shadow-card ${isHistorical ? "bg-surface" : "bg-gradient-to-br from-surface-muted to-surface"}`}
-                      key={voucher.id}
-                    >
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute -right-10 -top-12 size-36 rounded-full border border-accent/10"
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute -right-10 -top-12 size-36 rounded-full border border-accent/10"
+                  />
+                  <div className="relative flex min-w-0 items-start gap-4">
+                    <div className="flex size-20 shrink-0 items-center justify-center rounded-control border border-border bg-white p-2">
+                      <Image
+                        alt={`Kod QR vouchera ${voucher.code}`}
+                        className={`size-full object-contain ${isHistorical ? "opacity-60 grayscale" : ""}`}
+                        height={96}
+                        unoptimized
+                        src={voucher.qr_path}
+                        width={96}
                       />
-                      <div className="relative flex min-w-0 items-start gap-4">
-                        <div className="flex size-20 shrink-0 items-center justify-center rounded-control border border-border bg-white p-2">
-                          <Image
-                            alt={`Kod QR vouchera ${voucher.code}`}
-                            className={`size-full object-contain ${isHistorical ? "opacity-60 grayscale" : ""}`}
-                            height={96}
-                            unoptimized
-                            src={voucher.qr_path}
-                            width={96}
-                          />
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <span className="inline-flex rounded-full border border-accent/20 bg-surface px-3 py-1 text-caption font-semibold">
-                            {statusLabel(voucher.status)}
-                          </span>
-                          <h3 className="mt-3 break-words font-display text-subtitle font-bold">
-                            {voucher.name}
-                          </h3>
-                          <p className="mt-1 text-caption text-ink-muted">
-                            {voucher.variant}
-                          </p>
-                          <div className="mt-2 flex flex-wrap items-center gap-2">
-                            <code className="break-all rounded-control bg-surface px-2 py-1 font-mono text-body font-bold tracking-wide">
-                              {voucher.code}
-                            </code>
-                            <Button
-                              aria-label={`Kopiuj kod ${voucher.code}`}
-                              onClick={() => void copyCode(voucher)}
-                              size="sm"
-                              variant="text"
-                            >
-                              Kopiuj kod
-                            </Button>
-                          </div>
-                          <p
-                            aria-live="polite"
-                            className="min-h-5 text-caption text-ink-muted"
-                          >
-                            {copyStatus[voucher.id] ?? ""}
-                          </p>
-                        </div>
-                      </div>
-                      <div className="relative my-4 border-t border-dashed border-accent/30" />
-                      <dl className="relative grid gap-3 sm:grid-cols-2">
-                        <div>
-                          <dt className="text-caption text-ink-muted">
-                            {voucher.status === "redeemed"
-                              ? "Ważny do (termin historyczny)"
-                              : "Termin ważności"}
-                          </dt>
-                          <dd className="mt-1 break-words font-semibold">
-                            {formatDate(voucher.valid_until)}
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="text-caption text-ink-muted">
-                            Miejsce świadczenia
-                          </dt>
-                          <dd className="mt-1 break-words font-semibold">
-                            {voucher.status === "redeemed"
-                              ? "Miejsce wizyty nie jest zapisywane w obecnym rejestrze"
-                              : (voucher.place ??
-                                "Szczegóły dostępne w dokumencie")}
-                          </dd>
-                        </div>
-                        {voucher.status === "redeemed" ? (
-                          <div className="sm:col-span-2">
-                            <dt className="text-caption text-ink-muted">
-                              Data realizacji
-                            </dt>
-                            <dd className="mt-1 break-words font-semibold">
-                              {voucher.redeemed_at
-                                ? formatDate(voucher.redeemed_at)
-                                : "Brak zapisanej daty"}
-                              {voucher.redeemed_by
-                                ? ` · odnotował(a): ${voucher.redeemed_by}`
-                                : " · konto realizujące nie jest zapisane"}{" "}
-                              · miejsce realizacji nie jest zapisywane w obecnym
-                              rejestrze
-                            </dd>
-                          </div>
-                        ) : null}
-                        {voucher.status === "expiring_soon" ? (
-                          <div className="sm:col-span-2">
-                            <dt className="text-caption text-ink-muted">
-                              Pozostało według kalendarza
-                            </dt>
-                            <dd className="mt-1 font-semibold">
-                              {voucher.days_until_expiry === 0
-                                ? "Wygasa dzisiaj"
-                                : voucher.days_until_expiry === 1
-                                  ? "Wygasa jutro"
-                                  : `Wygasa za ${voucher.days_until_expiry} dni`}
-                            </dd>
-                          </div>
-                        ) : null}
-                        {voucher.request_pending ? (
-                          <div className="sm:col-span-2">
-                            <dt className="text-caption text-ink-muted">
-                              Prośba o przedłużenie
-                            </dt>
-                            <dd className="mt-1 font-semibold">
-                              Oczekuje na rozpatrzenie
-                            </dd>
-                          </div>
-                        ) : null}
-                      </dl>
-                      {pdfStatus[voucher.id] ? (
-                        <p
-                          aria-live="polite"
-                          className="relative mt-3 text-caption text-ink-muted"
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <span className="inline-flex rounded-full border border-accent/20 bg-surface px-3 py-1 text-caption font-semibold">
+                        {statusLabel(voucher.status)}
+                      </span>
+                      <h3 className="mt-3 break-words font-display text-subtitle font-bold">
+                        {voucher.name}
+                      </h3>
+                      <p className="mt-1 text-caption text-ink-muted">
+                        {voucher.variant}
+                      </p>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <code className="break-all rounded-control bg-surface px-2 py-1 font-mono text-body font-bold tracking-wide">
+                          {voucher.code}
+                        </code>
+                        <Button
+                          aria-label={`Kopiuj kod ${voucher.code}`}
+                          onClick={() => void copyCode(voucher)}
+                          size="sm"
+                          variant="text"
                         >
-                          {pdfStatus[voucher.id]}
-                        </p>
-                      ) : null}
-                      <div className="relative mt-5">
-                        {voucherActions(voucher)}
+                          Kopiuj kod
+                        </Button>
                       </div>
-                    </article>
-                  );
-                })}
-              </div>
-              <p className="mt-6 rounded-card border border-border bg-surface p-4 text-caption text-ink-muted">
-                Vouchery pozostają w historii konta. Aktualny stan i termin są
-                sprawdzane przez system przy każdej operacji.
-              </p>
-            </>
-          ) : null}
-        </section>
-      </div>
+                      <p
+                        aria-live="polite"
+                        className="min-h-5 text-caption text-ink-muted"
+                      >
+                        {copyStatus[voucher.id] ?? ""}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="relative my-4 border-t border-dashed border-accent/30" />
+                  <dl className="relative grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <dt className="text-caption text-ink-muted">
+                        {voucher.status === "redeemed"
+                          ? "Ważny do (termin historyczny)"
+                          : "Termin ważności"}
+                      </dt>
+                      <dd className="mt-1 break-words font-semibold">
+                        {formatDate(voucher.valid_until)}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-caption text-ink-muted">
+                        Miejsce świadczenia
+                      </dt>
+                      <dd className="mt-1 break-words font-semibold">
+                        {voucher.status === "redeemed"
+                          ? "Miejsce wizyty nie jest zapisywane w obecnym rejestrze"
+                          : (voucher.place ??
+                            "Szczegóły dostępne w dokumencie")}
+                      </dd>
+                    </div>
+                    {voucher.status === "redeemed" ? (
+                      <div className="sm:col-span-2">
+                        <dt className="text-caption text-ink-muted">
+                          Data realizacji
+                        </dt>
+                        <dd className="mt-1 break-words font-semibold">
+                          {voucher.redeemed_at
+                            ? formatDate(voucher.redeemed_at)
+                            : "Brak zapisanej daty"}
+                          {voucher.redeemed_by
+                            ? ` · odnotował(a): ${voucher.redeemed_by}`
+                            : " · konto realizujące nie jest zapisane"}{" "}
+                          · miejsce realizacji nie jest zapisywane w obecnym
+                          rejestrze
+                        </dd>
+                      </div>
+                    ) : null}
+                    {voucher.status === "expiring_soon" ? (
+                      <div className="sm:col-span-2">
+                        <dt className="text-caption text-ink-muted">
+                          Pozostało według kalendarza
+                        </dt>
+                        <dd className="mt-1 font-semibold">
+                          {voucher.days_until_expiry === 0
+                            ? "Wygasa dzisiaj"
+                            : voucher.days_until_expiry === 1
+                              ? "Wygasa jutro"
+                              : `Wygasa za ${voucher.days_until_expiry} dni`}
+                        </dd>
+                      </div>
+                    ) : null}
+                    {voucher.request_pending ? (
+                      <div className="sm:col-span-2">
+                        <dt className="text-caption text-ink-muted">
+                          Prośba o przedłużenie
+                        </dt>
+                        <dd className="mt-1 font-semibold">
+                          Oczekuje na rozpatrzenie
+                        </dd>
+                      </div>
+                    ) : null}
+                  </dl>
+                  {pdfStatus[voucher.id] ? (
+                    <p
+                      aria-live="polite"
+                      className="relative mt-3 text-caption text-ink-muted"
+                    >
+                      {pdfStatus[voucher.id]}
+                    </p>
+                  ) : null}
+                  <div className="relative mt-5">{voucherActions(voucher)}</div>
+                </article>
+              );
+            })}
+          </div>
+          <p className="mt-6 rounded-card border border-border bg-surface p-4 text-caption text-ink-muted">
+            Vouchery pozostają w historii konta. Aktualny stan i termin są
+            sprawdzane przez system przy każdej operacji.
+          </p>
+        </>
+      ) : null}
       <Modal
         onOpenChange={(open) => {
           if (!open) setModal(null);
@@ -875,6 +769,6 @@ export function MyVouchersView() {
           </div>
         ) : null}
       </Modal>
-    </main>
+    </AccountShell>
   );
 }

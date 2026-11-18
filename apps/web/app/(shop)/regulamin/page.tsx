@@ -7,6 +7,7 @@ export const dynamic = "force-dynamic";
 export async function generateMetadata(): Promise<Metadata> {
   const page = await getContentPage("regulamin");
   return {
+    alternates: { canonical: "/regulamin" },
     title: "Regulamin | SENSORIA",
     description:
       page?.summary ??

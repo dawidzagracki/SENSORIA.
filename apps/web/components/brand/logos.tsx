@@ -25,7 +25,6 @@ function Badge({
       role="img"
       viewBox={`0 0 ${width} 28`}
     >
-      <title>{label}</title>
       <rect
         fill="#fff"
         height="26"
@@ -148,7 +147,6 @@ export function StripeLogo({ className }: LogoProps) {
       role="img"
       viewBox="0 0 64 28"
     >
-      <title>Stripe</title>
       <rect fill="#635bff" height="28" rx="9" width="64" />
       <text
         fill="#fff"

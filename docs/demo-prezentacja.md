@@ -47,6 +47,14 @@ Konta (hasło wszędzie: `Demo-Sensoria-2026`):
 - **Menu główne** nie powiela filtrów katalogu (Sklep · O autorce · Pomoc).
 - `docs/prezentacja-sensoria.pdf` — przewodnik po wszystkich 53 ekranach z opisem; generowany poleceniem `GALLERY=1 … playwright test gallery.spec.ts`.
 
+## Produkcyjność (bez kluczy Stripe i poczty)
+
+- **VAT tylko na fakturze** — w koszyku, checkoucie i przy cenach pokazujemy wyłącznie kwoty końcowe; podział VAT jest w dokumentach, panelu i raportach.
+- **SMS** (SMSAPI.pl): nadanie przesyłki i gotowość do odbioru; w demo atrapa z podglądem `http://localhost:9911/sms`.
+- **InPost ShipX**: przycisk „Utwórz przesyłkę InPost i etykietę” w zamówieniu (etykieta PDF, numer, e-mail i SMS do klienta); w demo atrapa API.
+- **Panel → Integracje**: stan kluczy i testowe wiadomości. Instrukcja: `docs/podlaczenie-kluczy.md`.
+- Konto klienta ma jedną wspólną ramę (biblioteka, vouchery, zamówienia, dane i zgody) z jednolitą nawigacją.
+
 ## Testy przepływów (Playwright, prawdziwy stos)
 
 `apps/web/e2e-demo/` zawiera 60 testów (w tym skan dostępności axe WCAG 2.1 AA: brak naruszeń serious/critical) (w tym kontrola układu: brak przepełnień i nakładających się kontrolek na 7 szerokościach) klikających sklep, konto i panel na działającym stosie demo (desktop + telefon):

@@ -4,6 +4,7 @@ import { SupportCaseForm } from "@/components/support/support-case-form";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
+  alternates: { canonical: "/pomoc/zwroty-i-reklamacje" },
   title: "Zwroty i reklamacje | SENSORIA",
   description:
     "Zgłoś reklamację albo zwrot towaru i sprawdź status zgłoszenia.",

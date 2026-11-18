@@ -141,6 +141,19 @@ async def _confirm_paid(session: AsyncSession, order: Order, payment: Payment) -
     await session.flush()
 
 
+def _snapshot_amount(order: Order, kind: str) -> int:
+    """Frozen settlement figures only; never recalculated from current prices."""
+    calc = order.calculation_snapshot if isinstance(order.calculation_snapshot, dict) else {}
+    if kind == "delivery":
+        delivery = calc.get("delivery")
+        if isinstance(delivery, dict) and delivery.get("resolved"):
+            value = delivery.get("gross_grosz", 0)
+            return value if isinstance(value, int) and value > 0 else 0
+        return 0
+    value = calc.get("discount_grosz", 0)
+    return value if isinstance(value, int) and value > 0 else 0
+
+
 def _delivery_summary(order: Order) -> str | None:
     """Where the parcel goes, for the confirmation page (point or courier address)."""
     shipping = order.shipping_data or {}
@@ -377,6 +390,8 @@ async def order_status_view(session: AsyncSession, *, order_id: UUID, token: str
         "payment_status": latest.status if latest else None,
         "payment_method": order.payment_method,
         "amount_due_grosz": order.amount_due_grosz,
+        "delivery_grosz": _snapshot_amount(order, "delivery"),
+        "discount_grosz": _snapshot_amount(order, "discount"),
         "email_masked": masked,
         "created_at": order.created_at,
         "requires_shipping": bool(shipping),
