@@ -303,3 +303,36 @@ async def test_purchase_by_a_verified_account_is_linked_when_it_is_paid(
     async with factory() as session:
         order = await session.get(Order, UUID(order_id))
         assert order is not None and order.customer_id == customer_id
+
+
+@pytest.mark.asyncio
+async def test_checkout_session_request_uses_parameters_current_stripe_accepts(
+    stripe_settings: Settings, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from sensoria.modules.payments import stripe_client
+
+    sent: dict[str, str] = {}
+
+    def fake(
+        _settings: Settings, path: str, form: list[tuple[str, str]], idem: str
+    ) -> dict[str, object]:
+        sent.update(dict(form))
+        return {"id": "cs_test_1", "url": "https://checkout.stripe.com/x"}
+
+    monkeypatch.setattr(stripe_client, "_post", fake)
+    await stripe_client.create_checkout_session(
+        stripe_settings,
+        order_id="o1",
+        order_number="SEN-1",
+        email="a@example.com",
+        amount_grosz=100,
+        methods=["blik"],
+        success_url="https://x/ok",
+        cancel_url="https://x/no",
+        attempt=1,
+    )
+    # Real Stripe rejects `payment_method_types` with HTTP 400.
+    assert not any(key.startswith("payment_method_types") for key in sent)
+    assert sent["allowed_payment_method_types[0]"] == "blik"
+    assert sent["ui_mode"] == "hosted_page" and sent["mode"] == "payment"
+    assert "payment_method_collection" not in sent

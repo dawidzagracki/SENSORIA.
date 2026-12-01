@@ -64,7 +64,6 @@ for _c, (_city, _pre, _lat, _lon, _streets) in enumerate(CITIES):
             round(_lon + ((_i * 3) % 5 - 2) * 0.014, 5),
         ))
 # keep the three codes the e2e/seed already use
-SMS: list[dict[str, str]] = []
 SHIPMENTS: dict[str, dict[str, object]] = {}
 SHIPX_COUNTER = [0]
 FAKE_LABEL_PDF = (
@@ -162,17 +161,7 @@ class Handler(BaseHTTPRequestHandler):
         raw_body = self.rfile.read(length)
         form = parse_qs(raw_body.decode(errors="replace")) if raw_body[:1] != b"{" else {}
         path = urlparse(self.path).path
-        if path == "/sms/sms.do":
-            to = (form.get("to") or [""])[0]
-            text = (form.get("message") or [""])[0]
-            if not to or not text:
-                self._send(200, json.dumps({"error": 11, "message": "No message"}).encode(), "application/json")
-                return
-            sms_id = uuid.uuid4().hex[:12].upper()
-            SMS.append({"id": sms_id, "to": to, "from": (form.get("from") or [""])[0], "text": text, "at": time.strftime("%H:%M:%S")})
-            out = {"count": 1, "list": [{"id": sms_id, "points": 0.16, "number": to, "status": "QUEUE"}]}
-            self._send(200, json.dumps(out).encode(), "application/json")
-        elif path.startswith("/shipx/v1/organizations/") and path.endswith("/shipments"):
+        if path.startswith("/shipx/v1/organizations/") and path.endswith("/shipments"):
             data = json.loads(raw_body or b"{}")
             if not data.get("receiver") or not data.get("parcels"):
                 self._send(422, b'{"error":"validation_failed"}', "application/json")
@@ -187,6 +176,9 @@ class Handler(BaseHTTPRequestHandler):
                 self._send(200, json.dumps({"access_token": "at_" + code, "token_type": "Bearer"}).encode(), "application/json")
             else:
                 self._send(400, b'{"error":"invalid_grant"}', "application/json")
+        elif path == "/v1/checkout/sessions" and any(k.startswith("payment_method_types") for k in form):
+            # Same answer as real Stripe, so the demo cannot hide an outdated request again.
+            self._send(400, b'{"error":{"param":"payment_method_types"}}', "application/json")
         elif path == "/v1/checkout/sessions":
             sid = "cs_test_" + uuid.uuid4().hex[:16]
             SESSIONS[sid] = {
@@ -216,13 +208,7 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:  # noqa: N802
         parsed = urlparse(self.path)
         path = parsed.path
-        if path == "/sms":
-            rows = "".join(f"<tr><td>{m['at']}</td><td>{html.escape(m['to'])}</td><td>{html.escape(m['text'])}</td></tr>" for m in reversed(SMS))
-            page = f"<!doctype html><meta charset=utf-8><title>SMS (demo)</title><style>body{{font-family:system-ui;margin:24px}}td{{padding:6px 12px;border-bottom:1px solid #ddd}}</style><h1>Podgląd wysłanych SMS (demo)</h1><table>{rows or '<tr><td>Brak wiadomości</td></tr>'}</table>"
-            self._send(200, page.encode(), "text/html; charset=utf-8")
-        elif path == "/sms/messages.json":
-            self._send(200, json.dumps(SMS).encode(), "application/json")
-        elif path.startswith("/shipx/v1/shipments/") and path.endswith("/label"):
+        if path.startswith("/shipx/v1/shipments/") and path.endswith("/label"):
             self._send(200, FAKE_LABEL_PDF, "application/pdf")
         elif path.startswith("/shipx/v1/shipments/"):
             shipx_id = path.rsplit("/", 1)[1]

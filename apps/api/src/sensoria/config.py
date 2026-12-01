@@ -48,6 +48,8 @@ class Settings(BaseSettings):
     ENVIRONMENT: Literal["development", "production"]
     SECRET_KEY: SecretStr
     SITE_URL: str | None = None
+    # When true, every administrator must enrol a second factor before using the panel.
+    ADMIN_REQUIRE_2FA: bool = False
     SITE_OG_IMAGE: str | None = None
     CATALOG_CACHE_TTL_SECONDS: int = Field(default=30, ge=0, le=300)
     CART_CLEANUP_INTERVAL_SECONDS: int = Field(default=3600, ge=60, le=86400)
@@ -84,10 +86,10 @@ class Settings(BaseSettings):
     MAIL_FROM: str | None = None
     MAIL_REPLY_TO: str | None = None
     MAIL_WORKER_INTERVAL_SECONDS: int = Field(default=10, ge=1, le=600)
-    # Transactional SMS (SMSAPI.pl). Nothing is sent while the token or sender is empty.
-    SMS_API_TOKEN: SecretStr | None = None
-    SMS_SENDER: str | None = Field(default=None, max_length=11)
-    SMS_API_URL: str = "https://api.smsapi.pl/sms.do"
+    # Mailgun HTTP API; used instead of SMTP when both the key and the domain are set.
+    MAILGUN_API_KEY: SecretStr | None = None
+    MAILGUN_DOMAIN: str | None = None
+    MAILGUN_API_BASE: str = "https://api.eu.mailgun.net"
     # InPost ShipX (label + tracking number from the admin panel). Optional; manual flow otherwise.
     INPOST_SHIPX_TOKEN: SecretStr | None = None
     INPOST_ORGANIZATION_ID: str | None = None
@@ -105,10 +107,10 @@ class Settings(BaseSettings):
         "SMTP_HOST",
         "SMTP_USERNAME",
         "SMTP_PASSWORD",
-        "SMS_API_TOKEN",
+        "MAILGUN_API_KEY",
+        "MAILGUN_DOMAIN",
         "INPOST_SHIPX_TOKEN",
         "INPOST_ORGANIZATION_ID",
-        "SMS_SENDER",
         "MAIL_FROM",
         "MAIL_REPLY_TO",
         "GOOGLE_CLIENT_ID",

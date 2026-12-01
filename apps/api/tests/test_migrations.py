@@ -52,7 +52,9 @@ RATE_LIMIT_REVISION = "f72000000001"
 EMAIL_CODE_REVISION = "f73000000001"
 SMS_OUTBOX_REVISION = "f74000000001"
 INPOST_SHIPMENTS_REVISION = "f75000000001"
-HEAD_REVISION = INPOST_SHIPMENTS_REVISION
+DROP_SMS_REVISION = "f76000000001"
+ADMIN_2FA_REVISION = "f77000000001"
+HEAD_REVISION = ADMIN_2FA_REVISION
 
 
 def _alembic_config() -> Config:
@@ -208,6 +210,7 @@ def test_migration_upgrade_downgrade_and_reupgrade(
         "email_login_codes",
         "sms_outbox",
         "inpost_shipments",
+        "admin_recovery_codes",
     }
     assert set(initial_state[2]).issubset(expected_tables), (
         "TEST_DATABASE_URL musi wskazywać dedykowaną bazę testową bez obcych tabel."
@@ -256,6 +259,8 @@ def test_migration_upgrade_downgrade_and_reupgrade(
         EMAIL_CODE_REVISION,
         SMS_OUTBOX_REVISION,
         INPOST_SHIPMENTS_REVISION,
+        DROP_SMS_REVISION,
+        ADMIN_2FA_REVISION,
     )
 
     if initial_state[1] in (FOUNDATION_REVISION, PRODUCT_REVISION, TAXONOMY_REVISION):
@@ -329,6 +334,8 @@ def test_migration_upgrade_downgrade_and_reupgrade(
         EMAIL_CODE_REVISION,
         SMS_OUTBOX_REVISION,
         INPOST_SHIPMENTS_REVISION,
+        DROP_SMS_REVISION,
+        ADMIN_2FA_REVISION,
     ):
         assert not asyncio.run(_transactional_tables_have_rows(test_database_url)), (
             "Test downgrade wymaga pustych tabel zamówień/voucherów; nie może usuwać danych."

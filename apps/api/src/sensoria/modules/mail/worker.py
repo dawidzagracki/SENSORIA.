@@ -21,8 +21,8 @@ from .transport import (
     MailTransport,
     OutgoingMail,
     PermanentMailError,
-    SMTPTransport,
     TransientMailError,
+    build_transport,
     mail_configured,
     new_message_id,
 )
@@ -70,7 +70,7 @@ async def process_outbox(
     if active is None:
         if not mail_configured(settings):
             return {"sent": 0, "retry": 0, "failed": 0, "skipped_unconfigured": 1}
-        active = SMTPTransport(settings)
+        active = build_transport(settings)
     moment = now or datetime.now(UTC)
     counts = {"sent": 0, "retry": 0, "failed": 0, "skipped_unconfigured": 0}
     async with session_factory() as session, session.begin():

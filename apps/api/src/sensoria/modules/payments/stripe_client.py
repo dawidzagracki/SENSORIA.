@@ -71,6 +71,14 @@ async def create_checkout_session(
     expires = int(time.time()) + 31 * 60
     form: list[tuple[str, str]] = [
         ("mode", "payment"),
+        ("ui_mode", "hosted_page"),
+        ("billing_address_collection", "auto"),
+        ("phone_number_collection[enabled]", "false"),
+        ("automatic_tax[enabled]", "false"),
+        ("allow_promotion_codes", "false"),
+        ("submit_type", "auto"),
+        ("integration_identifier", "hosted_web_0001"),
+        ("origin_context", "web"),
         ("client_reference_id", order_id),
         ("customer_email", email),
         ("success_url", success_url),
@@ -83,7 +91,7 @@ async def create_checkout_session(
         ("metadata[order_id]", order_id),
         ("payment_intent_data[metadata][order_id]", order_id),
     ]
-    form.extend((f"payment_method_types[{i}]", m) for i, m in enumerate(methods))
+    form.extend((f"allowed_payment_method_types[{i}]", m) for i, m in enumerate(methods))
     data = await asyncio.to_thread(
         _post, settings, "/v1/checkout/sessions", form, f"sensoria-order-{order_id}-{attempt}"
     )

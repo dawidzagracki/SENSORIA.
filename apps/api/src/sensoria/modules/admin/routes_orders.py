@@ -27,7 +27,6 @@ from sensoria.modules.orders.models import (
 )
 from sensoria.modules.payments.models import Payment
 from sensoria.modules.payments.tokens import order_access_token
-from sensoria.modules.sms.models import SmsOutbox
 from sensoria.shared.audit_log import ActorType, AuditLog
 from sensoria.shared.errors import DomainError
 
@@ -174,15 +173,6 @@ async def order_detail(order_id: UUID, session: SessionDependency, admin: Staff)
             )
         ).all()
     )
-    sms_rows = list(
-        (
-            await session.scalars(
-                select(SmsOutbox)
-                .where(SmsOutbox.order_id == order_id)
-                .order_by(SmsOutbox.created_at)
-            )
-        ).all()
-    )
     shipment = await session.scalar(select(Shipment).where(Shipment.order_id == order_id))
     inpost = await session.scalar(select(InpostShipment).where(InpostShipment.order_id == order_id))
     entitlements = int(
@@ -252,17 +242,6 @@ async def order_detail(order_id: UUID, session: SessionDependency, admin: Staff)
             "label_available": bool(inpost and inpost.label_file_id),
             "service": inpost.service if inpost else None,
         },
-        "sms": [
-            {
-                "template": m.template_key,
-                "status": m.status,
-                "attempts": m.attempts,
-                "recipient": "•" * max(0, len(m.recipient) - 3) + m.recipient[-3:],
-                "sent_at": m.sent_at.isoformat() if m.sent_at else None,
-                "last_error": m.last_error,
-            }
-            for m in sms_rows
-        ],
         "has_digital_access": entitlements > 0,
         "viewer_role": admin.role,
     }

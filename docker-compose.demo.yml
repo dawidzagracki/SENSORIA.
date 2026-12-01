@@ -17,9 +17,6 @@ services:
       GOOGLE_TOKEN_URL: http://fake-stripe:9911/google/token
       GOOGLE_USERINFO_URL: http://fake-stripe:9911/google/userinfo
       SITE_URL: http://localhost:8090
-      SMS_API_URL: http://fake-stripe:9911/sms/sms.do
-      SMS_API_TOKEN: demo-sms-token
-      SMS_SENDER: SENSORIA
       INPOST_SHIPX_URL: http://fake-stripe:9911/shipx
       INPOST_SHIPX_TOKEN: demo-shipx-token
       INPOST_ORGANIZATION_ID: "1234567"

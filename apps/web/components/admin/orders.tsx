@@ -247,14 +247,6 @@ type Detail = Row & {
     label_available: boolean;
     service: string | null;
   };
-  sms: Array<{
-    template: string;
-    status: string;
-    attempts: number;
-    recipient: string;
-    sent_at: string | null;
-    last_error: string | null;
-  }>;
   mails: Array<{
     template: string;
     status: string;
@@ -559,28 +551,6 @@ function DetailView({ id }: { id: string }) {
             </tr>
           ))}
         </Table>
-        {order.sms.length ? (
-          <div className="mt-4">
-            <Table
-              caption="Wysłane wiadomości SMS"
-              head={["SMS", "Status", "Numer", "Wysłano"]}
-            >
-              {order.sms.map((m, i) => (
-                <tr key={`${m.template}-${i}`}>
-                  <td className="px-3 py-2">
-                    {MESSAGE_LABEL[m.template] ?? m.template}
-                  </td>
-                  <td className="px-3 py-2">
-                    {MESSAGE_STATUS[m.status] ?? m.status}
-                    {m.last_error ? ` (${m.last_error})` : ""}
-                  </td>
-                  <td className="px-3 py-2">{m.recipient}</td>
-                  <td className="px-3 py-2">{formatDateTime(m.sent_at)}</td>
-                </tr>
-              ))}
-            </Table>
-          </div>
-        ) : null}
       </Card>
       <Card title="Notatki wewnętrzne">
         <ul className="space-y-3">

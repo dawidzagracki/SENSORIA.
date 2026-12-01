@@ -26,7 +26,6 @@ function Integrations() {
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState("");
   const [mail, setMail] = useState("");
-  const [phone, setPhone] = useState("");
   const [info, setInfo] = useState("");
   const [busy, setBusy] = useState("");
 
@@ -38,17 +37,14 @@ function Integrations() {
       );
   }, []);
 
-  async function test(kind: "mail" | "sms") {
-    setBusy(kind);
+  async function testMail() {
+    setBusy("mail");
     setError("");
     setInfo("");
     try {
       const result = await adminJson<{ message: string; configured: boolean }>(
-        `/integrations/test-${kind}`,
-        {
-          method: "POST",
-          json: kind === "mail" ? { to: mail } : { phone },
-        },
+        "/integrations/test-mail",
+        { method: "POST", json: { to: mail } },
       );
       setInfo(
         result.configured
@@ -100,15 +96,15 @@ function Integrations() {
           </Card>
         ))}
       </div>
-      <Card title="Wyślij wiadomość testową">
+      <Card title="Wyślij testowy e-mail">
         {error ? <ErrorBox message={error} /> : null}
         {info ? <Alert variant="success">{info}</Alert> : null}
-        <div className="mt-3 grid gap-4 md:grid-cols-2">
+        <div className="mt-3 max-w-md">
           <form
             className="space-y-3"
             onSubmit={(e) => {
               e.preventDefault();
-              void test("mail");
+              void testMail();
             }}
           >
             <Field label="Adres e-mail odbiorcy">
@@ -122,26 +118,6 @@ function Integrations() {
             </Field>
             <Button type="submit" loading={busy === "mail"}>
               Wyślij testowy e-mail
-            </Button>
-          </form>
-          <form
-            className="space-y-3"
-            onSubmit={(e) => {
-              e.preventDefault();
-              void test("sms");
-            }}
-          >
-            <Field label="Numer telefonu (np. 600 100 200)">
-              <input
-                className={inputClass}
-                type="tel"
-                required
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
-            </Field>
-            <Button type="submit" loading={busy === "sms"}>
-              Wyślij testowy SMS
             </Button>
           </form>
         </div>

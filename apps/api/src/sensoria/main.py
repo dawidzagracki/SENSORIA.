@@ -35,7 +35,6 @@ from sensoria.modules.orders.router import router as orders_router
 from sensoria.modules.payments.router import router as payments_router
 from sensoria.modules.reviews.router import router as reviews_router
 from sensoria.modules.reviews.service import review_request_scheduler
-from sensoria.modules.sms.worker import sms_scheduler
 from sensoria.modules.support.router import router as support_router
 from sensoria.modules.vouchers.pdf_worker import voucher_pdf_scheduler
 from sensoria.modules.vouchers.reminders import voucher_reminder_scheduler
@@ -55,7 +54,6 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     privacy_task = asyncio.create_task(privacy_job_scheduler())
     voucher_pdf_task = asyncio.create_task(voucher_pdf_scheduler())
     mail_task = asyncio.create_task(mail_scheduler())
-    sms_task = asyncio.create_task(sms_scheduler())
     review_task = asyncio.create_task(review_request_scheduler())
     try:
         yield
@@ -65,7 +63,6 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
         privacy_task.cancel()
         voucher_pdf_task.cancel()
         mail_task.cancel()
-        sms_task.cancel()
         review_task.cancel()
         with suppress(asyncio.CancelledError):
             await cleanup_task
@@ -77,8 +74,6 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
             await voucher_pdf_task
         with suppress(asyncio.CancelledError):
             await mail_task
-        with suppress(asyncio.CancelledError):
-            await sms_task
         with suppress(asyncio.CancelledError):
             await review_task
         await engine.dispose()
