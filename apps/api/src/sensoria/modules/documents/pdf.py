@@ -48,15 +48,26 @@ def render_document(data: dict[str, Any], *, title: str, number: str, issued: st
     pdf.drawString(40, height - 60, f"{title} {number}")
     pdf.setFont(REGULAR, 9)
     pdf.drawString(
-        40, height - 78, f"Data wystawienia: {issued} · zamówienie {data['order_number']}"
+        40,
+        height - 78,
+        f"Data wystawienia i sprzedaży: {issued} · zamówienie {data['order_number']}",
     )
     seller = data.get("seller") or {}
     buyer = data["buyer"]
     _party(pdf, 40, height - 110, "Sprzedawca", seller.get("lines", []))
     _party(pdf, 320, height - 110, "Nabywca", buyer.get("lines", []))
     y = height - 220
-    columns = [40, 250, 290, 350, 410, 460, 510]
-    headers = ["Pozycja", "Ilość", "Cena brutto", "VAT", "Netto", "Podatek", "Brutto"]
+    columns = [40, 200, 235, 290, 345, 385, 450, 505]
+    headers = [
+        "Nazwa",
+        "Ilość",
+        "Cena netto",
+        "Cena brutto",
+        "VAT",
+        "Wartość netto",
+        "Podatek",
+        "Brutto",
+    ]
     pdf.setFont(BOLD, 8)
     for x, label in zip(columns, headers, strict=True):
         pdf.drawString(x, y, label)
@@ -64,13 +75,18 @@ def render_document(data: dict[str, Any], *, title: str, number: str, issued: st
     pdf.setFont(REGULAR, 8)
     y -= 18
     for line in data["lines"]:
-        pdf.drawString(columns[0], y, str(line["name"])[:40])
-        pdf.drawString(columns[1], y, str(line["quantity"]))
-        pdf.drawString(columns[2], y, format_grosz(line["unit_gross_grosz"]))
-        pdf.drawString(columns[3], y, line["vat_label"])
-        pdf.drawString(columns[4], y, format_grosz(line["net_grosz"]))
-        pdf.drawString(columns[5], y, format_grosz(line["tax_grosz"]))
-        pdf.drawString(columns[6], y, format_grosz(line["gross_grosz"]))
+        quantity = max(int(line["quantity"]), 1)
+        unit_net = line.get("unit_net_grosz")
+        if unit_net is None:  # snapshots issued earlier carry only line totals
+            unit_net = round(line["net_grosz"] / quantity)
+        pdf.drawString(columns[0], y, str(line["name"])[:28])
+        pdf.drawString(columns[1], y, f"{line['quantity']} szt.")
+        pdf.drawString(columns[2], y, format_grosz(unit_net))
+        pdf.drawString(columns[3], y, format_grosz(line["unit_gross_grosz"]))
+        pdf.drawString(columns[4], y, line["vat_label"])
+        pdf.drawString(columns[5], y, format_grosz(line["net_grosz"]))
+        pdf.drawString(columns[6], y, format_grosz(line["tax_grosz"]))
+        pdf.drawString(columns[7], y, format_grosz(line["gross_grosz"]))
         y -= 14
     y -= 8
     pdf.line(40, y + 6, width - 40, y + 6)
@@ -94,6 +110,10 @@ def render_document(data: dict[str, Any], *, title: str, number: str, issued: st
     pdf.setFont(BOLD, 12)
     pdf.drawString(40, y, f"Zapłacono: {format_grosz(data['total_grosz'])}")
     pdf.setFont(REGULAR, 8)
-    pdf.drawString(40, y - 16, f"Metoda płatności: {data['payment_method']}")
+    pdf.drawString(
+        40,
+        y - 16,
+        f"Metoda płatności: {data['payment_method']} · zapłacono w całości, brak należności",
+    )
     pdf.save()
     return buffer.getvalue()

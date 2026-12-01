@@ -111,6 +111,7 @@ def _snapshot(order: Order, items: list[OrderItem], seller: SellerSettings) -> d
                 "name": item.product_name_snapshot or "Produkt",
                 "quantity": item.quantity,
                 "unit_gross_grosz": item.unit_price_snapshot,
+                "unit_net_grosz": round(settlement["net_grosz"] / max(item.quantity, 1)),
                 "vat_label": settlement["vat_label"],
                 "net_grosz": settlement["net_grosz"],
                 "tax_grosz": settlement["tax_grosz"],
