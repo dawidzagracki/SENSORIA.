@@ -137,7 +137,7 @@ def _snapshot(order: Order, items: list[OrderItem], seller: SellerSettings) -> d
         groups.append(dict(exempt))
     return {
         "order_number": order.public_number,
-        "seller": {"lines": seller.lines()},
+        "seller": {"lines": seller.lines(), "exempt": bool(seller.vat_exempt_note)},
         "buyer": {"lines": _buyer_lines(order)},
         "lines": lines,
         "vat_groups": groups,
@@ -215,7 +215,9 @@ async def issue_after_payment(session: AsyncSession, order_id: UUID) -> SalesDoc
 async def document_pdf_path(session: AsyncSession, document: SalesDocument) -> tuple[Any, str]:
     """Render once, store privately, return (path, download name)."""
     storage = StorageService()
-    title = "Faktura VAT" if document.kind == "invoice" else "Potwierdzenie sprzedaży (paragon)"
+    seller_exempt = bool((document.data.get("seller") or {}).get("exempt"))
+    invoice_title = "Faktura" if seller_exempt else "Faktura VAT"
+    title = invoice_title if document.kind == "invoice" else "Potwierdzenie sprzedaży (paragon)"
     name = f"{document.number.replace('/', '-')}.pdf"
     if document.stored_file_id is None:
         content = await asyncio.to_thread(

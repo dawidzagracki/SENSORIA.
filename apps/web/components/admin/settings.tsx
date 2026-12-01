@@ -140,7 +140,7 @@ function Delivery({ item, reload }: { item: Item; reload: () => void }) {
     courier: zl(v.courier_cost_grosz),
     free: zl(v.free_shipping_threshold_grosz),
     incentive: zl(v.incentive_threshold_grosz),
-    vat: str(v.vat_rate) || "RATE_23",
+    vat: str(v.vat_rate) || "EXEMPT",
   });
   const { error, info, busy, save } = useSaver(reload);
   const set =

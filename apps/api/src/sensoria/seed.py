@@ -65,7 +65,9 @@ DEFAULT_SETTINGS: tuple[SettingSeed, ...] = (
             "postal_code": "10-686",
             "city": "Olsztyn",
             "nip": "8451692518",
-            "vat_exempt_note": None,
+            "vat_exempt_note": (
+                "Sprzedawca zwolniony podmiotowo z VAT (art. 113 ust. 1 i 9 ustawy o VAT)."
+            ),
         },
         description="Dane sprzedawcy na paragonach i fakturach (z CEIDG).",
     ),

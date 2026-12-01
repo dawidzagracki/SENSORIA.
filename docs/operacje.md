@@ -4,12 +4,12 @@
 
 `scripts/backup.sh` robi **jedną zaszyfrowaną paczkę**: zrzut PostgreSQL (`pg_dump -Fc`) + archiwum prywatnych
 plików (wolumen `uploads_data`: pliki cyfrowe, PDF-y voucherów, dokumenty). Paczka jest szyfrowana AES-256
-(`openssl enc -pbkdf2`, 200 000 iteracji), ma sumę SHA-256 i trafia na Dysk Google przez `rclone`.
+(`openssl enc -pbkdf2`, 200 000 iteracji), ma sumę SHA-256 i trafia do zdalnego magazynu (OVH) przez `rclone`.
 
 | Parametr | Domyślnie |
 |---|---|
 | lokalnie | `./backups`, 7 dni |
-| Dysk Google | `RCLONE_REMOTE`, 30 dni (starsze są usuwane) |
+| magazyn zdalny (OVH) | `RCLONE_REMOTE`, 30 dni (starsze są usuwane) |
 | harmonogram | cron 03:30 (patrz `docs/wdrozenie-vps.md`) |
 | monitorowanie | `BACKUP_PING_URL` — ping po udanej kopii; monitor typu „dead man's switch” alarmuje, gdy ping nie przyjdzie |
 
@@ -17,7 +17,7 @@ plików (wolumen `uploads_data`: pliki cyfrowe, PDF-y voucherów, dokumenty). Pa
 
 1. **Test bez ryzyka** (zalecane co kwartał): `scripts/restore.sh <plik.tar.enc>` — sprawdza sumę,
    odszyfrowuje, odtwarza do bazy `…_restore_check`, wypisuje wersję migracji i liczby zamówień/produktów,
-   po czym usuwa bazę kontrolną. Plik z Dysku Google: `scripts/restore.sh gdrive:sensoria-backups/<plik>.tar.enc`.
+   po czym usuwa bazę kontrolną. Plik z magazynu OVH: `scripts/restore.sh ovh:sensoria-backups/<plik>.tar.enc`.
 2. **Odtworzenie produkcji** po awarii: `CONFIRM_RESTORE=yes scripts/restore.sh <plik> --apply`.
    Skrypt zatrzymuje API i web, podmienia bazę i pliki, uruchamia usługi. Następnie sprawdź
    `/api/health/deep` i zamówienia z ostatnich godzin — kopia nie zawiera zamówień nowszych niż ona sama

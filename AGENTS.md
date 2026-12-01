@@ -17,8 +17,8 @@ Nie zmieniaj głównych wersji stosu bez polecenia.
 - `apps/api/src/sensoria/modules/catalog/` — produkty, kategorie, odbiorcy, SEO, publiczne filtrowanie oraz PostgreSQL FTS.
 - `apps/api/src/sensoria/modules/orders/` — trwały koszyk gościa, scalanie koszyka po logowaniu, kalkulator VAT, dostawa (paczkomat, kurier, odbiór w gabinecie), checkout oraz wysyłki.
 - `apps/api/src/sensoria/modules/payments/` — Stripe Checkout, webhook (jedyne miejsce oznaczające zamówienie jako opłacone), token dostępu do zamówienia gościa.
-- `apps/api/src/sensoria/modules/library/` — uprawnienia do treści cyfrowych, linki pobrania, znakowanie PDF, czytnik i odtwarzacz; `documents/` — paragony i faktury; `mail/` — outbox, szablony, SMTP, worker; `reviews/`, `support/`, `content/`, `ops/` — opinie, zgłoszenia, strony/FAQ/cookies, alerty.
-- `apps/api/src/sensoria/modules/sms/` — transakcyjne SMS (outbox, adapter SMSAPI, worker); `orders/inpost_shipx.py` — nadawanie przesyłek i etykiety InPost ShipX; `accounts/email_code.py` — logowanie kodem z e-maila (klient bez konta); `library/pdf_course.py` — PDF jako kurs (rozdziały z zakładek, strony jako obrazy).
+- `apps/api/src/sensoria/modules/library/` — uprawnienia do treści cyfrowych, linki pobrania, znakowanie PDF, czytnik i odtwarzacz; `documents/` — paragony i faktury; `mail/` — outbox, szablony, Mailgun API lub SMTP, worker; `reviews/`, `support/`, `content/`, `ops/` — opinie, zgłoszenia, strony/FAQ/cookies, alerty.
+- `orders/inpost_shipx.py` — nadawanie przesyłek i etykiety InPost ShipX; `accounts/email_code.py` — logowanie kodem z e-maila (klient bez konta); `library/pdf_course.py` — PDF jako kurs (rozdziały z zakładek, strony jako obrazy).
 - `apps/api/src/sensoria/modules/{vouchers,accounts,admin}/` — vouchery (wystawianie, PDF z QR, rejestr), konta klientek, konta i trasy panelu administracyjnego (`admin/routes_*.py`).
 - `scripts/` — kopie zapasowe, odtwarzanie, wdrożenie i monitoring (opis w `docs/operacje.md` i `docs/wdrozenie-vps.md`).
 - `apps/api/src/sensoria/shared/` — elementy wspólne, m.in. błędy domenowe i schematy odpowiedzi.
@@ -82,7 +82,7 @@ Nie zmieniaj głównych wersji stosu bez polecenia.
 - Klient nie wybiera `cart_id` ani `customer_id`; operacje na pozycji muszą ograniczać odczyt/mutację do bieżącego koszyka. Cookie nie jest uwierzytelnieniem konta.
 - `merge_guest_cart_after_login` wolno wywołać wyłącznie po prawdziwym uwierzytelnieniu, z identyfikatorem zaufanego principalu. Operacja jest transakcyjna, zgłasza konflikt stock bez częściowego scalenia i unieważnia token przez usunięcie koszyka gościa po sukcesie. Nie udostępniaj klientowi endpointu przyjmującego `customer_id`.
 - Zadanie `cleanup_scheduler` usuwa partie wygasłych koszyków gości (`CART_CLEANUP_BATCH_SIZE`) w interwale `CART_CLEANUP_INTERVAL_SECONDS`; `SKIP LOCKED` koordynuje workery. Koszyk konta nigdy nie podlega 30-dniowemu czyszczeniu.
-- `CartCalculator` używa snapshotów pozycji, rozlicza pozycje przed grupami VAT i koryguje netto deterministycznie według brutto oraz UUID. `EXEMPT` jest osobne od stawki 0%. Dostawa ma osobny kontrakt; nie zgaduj jej VAT bez jawnego wyniku etapu [27]. Snapshot `CartCalculation` jest wersjonowanym kontraktem do utrwalenia z zamówieniem [29].
+- `CartCalculator` używa snapshotów pozycji, rozlicza pozycje przed grupami VAT i koryguje netto deterministycznie według brutto oraz UUID. `EXEMPT` jest osobne od stawki 0%. Sprzedawca nie jest płatnikiem VAT (art. 113): domyślna stawka to `EXEMPT`, faktura nie ma tytułu „VAT”, adnotacja pochodzi z `company.seller.v1.vat_exempt_note`. KSeF nie jest obsługiwany — PDF faktury przekazuje klientka. Dostawa ma osobny kontrakt; nie zgaduj jej VAT bez jawnego wyniku etapu [27]. Snapshot `CartCalculation` jest wersjonowanym kontraktem do utrwalenia z zamówieniem [29].
 
 ## Dostawa koszyka — etap [27]
 

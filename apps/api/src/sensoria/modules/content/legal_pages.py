@@ -66,7 +66,8 @@ PAGES: dict[str, dict[str, Any]] = {
                 "audiobooki — treści cyfrowe dostępne do odsłuchu w przeglądarce.",
             ),
             p(
-                "Ceny podane w sklepie są cenami brutto w złotych polskich i zawierają podatek VAT w obowiązującej stawce. "
+                "Ceny podane w sklepie są cenami w złotych polskich i są cenami końcowymi. Sprzedawca jest zwolniony podmiotowo "
+                "z podatku VAT na podstawie art. 113 ustawy o VAT, dlatego ceny nie zawierają podatku VAT. "
                 "Przy obniżkach sklep podaje najniższą cenę z 30 dni przed obniżką."
             ),
             h("§3 Składanie zamówień"),
@@ -86,8 +87,8 @@ PAGES: dict[str, dict[str, Any]] = {
             ),
             p(
                 "Zamówienie jest uznawane za opłacone po potwierdzeniu płatności przez operatora. Potwierdzenie "
-                "zamówienia oraz paragon lub faktura VAT są dostępne na stronie zamówienia i wysyłane e-mailem. "
-                "Fakturę VAT wystawiamy na dane firmy podane w zamówieniu, w formie ustrukturyzowanej za pośrednictwem Krajowego Systemu e-Faktur (KSeF), a jej wizualizację PDF przekazujemy e-mailem i w koncie klienta."
+                "zamówienia oraz paragon lub faktura są dostępne na stronie zamówienia i wysyłane e-mailem. "
+                "Fakturę (bez VAT, jako sprzedawca zwolniony) wystawiamy na dane firmy podane w zamówieniu, w formie ustrukturyzowanej za pośrednictwem Krajowego Systemu e-Faktur (KSeF), a jej wizualizację PDF przekazujemy e-mailem i w koncie klienta."
             ),
             h("§5 Dostawa i wydanie produktów"),
             ul(
@@ -255,7 +256,7 @@ PAGES: dict[str, dict[str, Any]] = {
             ),
             h("Faktura"),
             p(
-                "Paragon wystawiamy automatycznie. Fakturę VAT dla firmy wystawiamy, gdy podasz NIP w zamówieniu."
+                "Paragon wystawiamy automatycznie. Fakturę dla firmy wystawiamy, gdy podasz NIP w zamówieniu."
             ),
         ],
     },
@@ -313,7 +314,7 @@ FAQ: tuple[tuple[str, str, str], ...] = (
     (
         "Zamówienia",
         "Czy dostanę fakturę?",
-        "Paragon wystawiamy automatycznie. Fakturę VAT wystawimy na firmę, jeśli podasz NIP w zamówieniu — dostaniesz ją e-mailem i znajdziesz w koncie.",
+        "Paragon wystawiamy automatycznie. Fakturę wystawimy na firmę, jeśli podasz NIP w zamówieniu — dostaniesz ją e-mailem i znajdziesz w koncie.",
     ),
     (
         "Zamówienia",

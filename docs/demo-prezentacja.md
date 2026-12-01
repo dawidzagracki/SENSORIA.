@@ -50,8 +50,7 @@ Konta (hasło wszędzie: `Demo-Sensoria-2026`):
 ## Produkcyjność (bez kluczy Stripe i poczty)
 
 - **VAT tylko na fakturze** — w koszyku, checkoucie i przy cenach pokazujemy wyłącznie kwoty końcowe; podział VAT jest w dokumentach, panelu i raportach.
-- **SMS** (SMSAPI.pl): nadanie przesyłki i gotowość do odbioru; w demo atrapa z podglądem `http://localhost:9911/sms`.
-- **InPost ShipX**: przycisk „Utwórz przesyłkę InPost i etykietę” w zamówieniu (etykieta PDF, numer, e-mail i SMS do klienta); w demo atrapa API.
+- **InPost ShipX**: przycisk „Utwórz przesyłkę InPost i etykietę” w zamówieniu (etykieta PDF, numer, e-mail do klienta); w demo atrapa API.
 - **Panel → Integracje**: stan kluczy i testowe wiadomości. Instrukcja: `docs/podlaczenie-kluczy.md`.
 - Konto klienta ma jedną wspólną ramę (biblioteka, vouchery, zamówienia, dane i zgody) z jednolitą nawigacją.
 
@@ -87,7 +86,7 @@ docker run --rm -e DEMO_URL=http://localhost:8090 -e DEMO_HOST_MAP=1 -v "$PWD/ap
 
 - Płatność nie jest prawdziwa (atrapa Stripe w `demo/fake_stripe.py`); poczta trafia tylko do Mailpit.
 - Dane osobowe, NIP i teksty prawne są demonstracyjne — nie do użycia produkcyjnego.
-- Panel nie ma jeszcze 2FA (prace w gałęzi `wip/2fa-totp`).
+- Logowanie dwuskładnikowe (TOTP) jest dostępne w panelu: Bezpieczeństwo. W demo jest opcjonalne; na produkcji wymusza je `ADMIN_REQUIRE_2FA=true`.
 - Logowanie przez Google na produkcji wymaga `GOOGLE_CLIENT_ID` i `GOOGLE_CLIENT_SECRET` (przycisk pojawia się tylko wtedy); w demo działa atrapa.
 - Loga płatności (BLIK, Visa, Mastercard, Google Pay, Apple Pay, Stripe) to uproszczone znaki SVG — przed premierą podmień je na oficjalne materiały marek. Logo InPost jest oficjalne (`apps/web/public/brand/inpost.png`); sprawdź zgodę na użycie.
 - Mapa Paczkomatów (Leaflet + kafelki OpenStreetMap) wymaga internetu; współrzędne punktów w demo pochodzą z atrapy InPost, na produkcji z API InPost.

@@ -12,8 +12,8 @@ domyślnych haseł ani kluczy.
 | Domena | rekord **A** (i opcjonalnie AAAA) wskazujący na adres VPS **[TWOJE DANE]** |
 | Porty | 80 i 443 otwarte (Caddy sam uzyskuje certyfikat Let's Encrypt); SSH tylko z Twojego IP |
 | Stripe | konto + klucze (najpierw testowe) **[TWOJE DANE]** |
-| Poczta | konto u dostawcy SMTP (Postmark / SES / Resend) i uwierzytelniona domena **[TWOJE DANE]** |
-| Backup | konto Google Drive + `rclone` **[TWOJE DANE]** |
+| Poczta | konto Mailgun i uwierzytelniona domena `mg.sensoria.shop.pl` **[TWOJE DANE]** |
+| Backup | magazyn w OVH (np. Object Storage S3) + `rclone` **[TWOJE DANE]** |
 
 ## 2. Przygotowanie serwera
 
@@ -33,7 +33,7 @@ git clone git@github.com:dawidzagracki/SENSORIA.git /opt/sensoria && cd /opt/sen
 
 ## 3. Konfiguracja `.env`
 
-Szczegółowa instrukcja kluczy (Stripe, poczta, SMS, InPost, Google) z testami: **`docs/podlaczenie-kluczy.md`**.
+Szczegółowa instrukcja kluczy (Stripe, Mailgun, InPost, Google) z testami: **`docs/podlaczenie-kluczy.md`**.
 Stan wszystkich integracji sprawdzisz w panelu: **Integracje**.
 
 ```bash
@@ -50,8 +50,8 @@ Uzupełnij **wyłącznie na serwerze** (plik `.env` nie trafia do gita):
 | `POSTGRES_PASSWORD` | losowe hasło: `openssl rand -base64 32` |
 | `SECRET_KEY` | losowy klucz ≥ 32 znaki: `openssl rand -hex 32` |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | z panelu Stripe |
-| `SMTP_*`, `MAIL_FROM` | dane dostawcy poczty |
-| `SMS_API_TOKEN`, `SMS_SENDER` | SMSAPI.pl (opcjonalne) |
+| `MAILGUN_*`, `MAIL_FROM` | Mailgun (albo `SMTP_*`) |
+| `ADMIN_REQUIRE_2FA` | `true` — panel wymaga logowania dwuskładnikowego |
 | `INPOST_SHIPX_TOKEN`, `INPOST_ORGANIZATION_ID` | nadawanie przesyłek InPost (opcjonalne) |
 | `BACKUP_PASSPHRASE_FILE` | np. `/opt/sensoria-secrets/backup.pass` (patrz pkt 8) |
 
@@ -106,7 +106,7 @@ Zaloguj się do panelu → **Ustawienia** (tylko właścicielka). Aplikacja nie 
 
 Aplikacja weryfikuje podpis i znacznik czasu każdego webhooka, a to samo zdarzenie przetwarza tylko raz.
 
-## 8. Kopie zapasowe na Dysk Google
+## 8. Kopie zapasowe w OVH
 
 ```bash
 sudo mkdir -p /opt/sensoria-secrets && sudo chown sensoria: /opt/sensoria-secrets && chmod 700 /opt/sensoria-secrets
@@ -114,8 +114,8 @@ openssl rand -base64 48 > /opt/sensoria-secrets/backup.pass && chmod 600 /opt/se
 ```
 
 **Zapisz hasło kopii poza serwerem** (menedżer haseł) — bez niego kopii nie odtworzysz.
-Skonfiguruj `rclone config` (typ `drive`, nazwa `gdrive`), ustaw w `.env`
-`RCLONE_REMOTE=gdrive:sensoria-backups`, a potem:
+Skonfiguruj `rclone config` dla magazynu OVH (np. Object Storage: typ `s3`, endpoint i klucze z panelu OVH,
+nazwa `ovh`), ustaw w `.env` `RCLONE_REMOTE=ovh:sensoria-backups`, a potem:
 
 ```bash
 scripts/backup.sh                       # test ręczny
@@ -149,7 +149,7 @@ Zmiany schematu bazy są tylko „w przód” — jeśli migracja zawiodła, odt
 - [ ] `/api/health/deep` zwraca `ok`
 - [ ] konto właścicielki założone, logowanie do panelu działa
 - [ ] Stripe: płatność testowa BLIK/karta przechodzi, zamówienie zmienia status na „Opłacone”
-- [ ] Panel → Integracje: wszystkie wymagane pozycje „Skonfigurowane”, testowy e-mail i SMS dotarły
+- [ ] Panel → Integracje: wszystkie wymagane pozycje „Skonfigurowane”, testowy e-mail dotarł
 - [ ] Ustawienia → „Dane nadawcy przesyłek” uzupełnione (etykiety InPost)
 - [ ] e-mail: wiadomość potwierdzająca doszła, SPF/DKIM/DMARC „pass” (nagłówki w Gmailu → „Pokaż oryginał”)
 - [ ] `company.seller.v1` uzupełnione, paragon/faktura generuje się

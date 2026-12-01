@@ -68,7 +68,7 @@ Wyniki ostatniego sprawdzenia: patrz `docs/audit/raport-koncowy.md`.
 
 ## Znane ograniczenia
 
-* Brak uwierzytelniania dwuskładnikowego dla panelu (rozważ po uruchomieniu; konta panelu to niewielka liczba osób).
+* Panel ma logowanie dwuskładnikowe (TOTP + kody zapasowe); na produkcji jest wymagane (`ADMIN_REQUIRE_2FA=true`). Utrata telefonu: `python -m sensoria.modules.admin.cli --email <adres> --reset-2fa` na serwerze.
 * Znakowanie PDF jest odstraszające i identyfikujące, nie jest DRM.
 * Cache listy katalogu jest procesowy (patrz `AGENTS.md`).
 * Test penetracyjny i przegląd prawny nie były wykonywane w ramach prac programistycznych.

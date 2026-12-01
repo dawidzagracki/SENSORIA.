@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# Encrypted backup of PostgreSQL + private uploads, optionally copied to Google Drive via rclone.
+# Encrypted backup of PostgreSQL + private uploads, optionally copied to a remote (OVH Object Storage, any rclone remote).
 #
 # Required in the root .env (or the environment):
 #   POSTGRES_USER, POSTGRES_DB, COMPOSE_PROJECT_NAME
 #   BACKUP_PASSPHRASE_FILE  path to a file holding the encryption passphrase (chmod 600)
 # Optional:
 #   BACKUP_DIR              local directory (default: ./backups)
-#   RCLONE_REMOTE           e.g. gdrive:sensoria-backups  (skipped when empty)
+#   RCLONE_REMOTE           e.g. ovh:sensoria-backups  (skipped when empty)
 #   BACKUP_LOCAL_DAYS       keep local copies this long (default 7)
 #   BACKUP_REMOTE_DAYS      keep remote copies this long (default 30)
 #   BACKUP_PING_URL         GET after success (dead-man's-switch monitor)

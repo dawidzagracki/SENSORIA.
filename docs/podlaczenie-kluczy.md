@@ -1,4 +1,4 @@
-# Podłączenie kluczy — Stripe, poczta, SMS, InPost, Google
+# Podłączenie kluczy — Stripe, poczta (Mailgun), InPost, Google
 
 Aplikacja jest gotowa do pracy bez żadnych kluczy: dopóki ich nie wpiszesz, odpowiednia funkcja
 jest wyłączona albo wiadomości czekają w kolejce (nic nie ginie). Po wpisaniu klucza **wystarczy
@@ -6,9 +6,11 @@ zrestartować API** — nie trzeba nic zmieniać w kodzie.
 
 Stan wszystkich integracji widzisz w panelu: **Panel → Integracje** (tylko właścicielka). Każda ma
 znacznik „Skonfigurowane / Do podpięcia”, listę potrzebnych zmiennych i podpowiedź. Na tej samej
-stronie wyślesz **testowy e-mail i testowy SMS**.
+stronie wyślesz **testowy e-mail**.
 
-Klucze wpisujesz **wyłącznie** w pliku `.env` na serwerze (`chmod 600`, nie trafia do gita), potem:
+Najprościej: na serwerze uruchom `./scripts/set-keys.sh` — pyta o każdy klucz (sekrety bez echa na ekranie),
+zapisuje je do `.env`, restartuje API i sprawdza, czy działają (`python -m sensoria.modules.ops.check_integrations`).
+Klucze wpisujesz **wyłącznie** na serwerze (w skrypcie albo w pliku `.env` (`chmod 600`, nie trafia do gita), potem:
 
 ```bash
 cd /opt/sensoria
@@ -31,38 +33,27 @@ docker compose -f docker-compose.yml up -d api      # API wczytuje .env przy sta
 
 Zamówienie oznacza jako opłacone **wyłącznie** podpisany webhook — nigdy przeglądarka klienta.
 
-## 2. Poczta (SMTP)
+## 2. Poczta (Mailgun, alternatywnie SMTP)
+
+Domyślnie używamy API Mailgun (region UE). W Mailgun dodaj domenę wysyłkową (np. `mg.sensoria.shop.pl`),
+wpisz w DNS podane rekordy SPF, DKIM i DMARC i kliknij „Verify DNS”.
 
 | Zmienna | Przykład |
 |---|---|
-| `SMTP_HOST` | `smtp.postmarkapp.com` / `email-smtp.eu-central-1.amazonaws.com` |
-| `SMTP_PORT` | `587` |
-| `SMTP_USERNAME`, `SMTP_PASSWORD` | dane dostawcy |
-| `SMTP_STARTTLS` | `true` |
-| `MAIL_FROM` | `SENSORIA <sklep@twojadomena.pl>` (domena uwierzytelniona u dostawcy) |
-| `MAIL_REPLY_TO` | opcjonalnie |
+| `MAILGUN_API_KEY` | Mailgun → Settings → API keys |
+| `MAILGUN_DOMAIN` | `mg.sensoria.shop.pl` |
+| `MAILGUN_API_BASE` | `https://api.eu.mailgun.net` (UE) lub `https://api.mailgun.net` (USA) |
+| `MAIL_FROM` | `SENSORIA <sklep@sensoria.shop.pl>` (domena uwierzytelniona w Mailgun) |
+| `MAIL_REPLY_TO` | `sensoriaolsztyn@gmail.com` |
 
-Skonfiguruj SPF, DKIM i DMARC dla domeny. Test: **Panel → Integracje → Wyślij testowy e-mail**.
-Wiadomości zaległe z okresu bez konfiguracji zostaną wysłane automatycznie po restarcie.
+Zamiast Mailgun można użyć dowolnego SMTP (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USERNAME`, `SMTP_PASSWORD`,
+`SMTP_STARTTLS`); Mailgun ma pierwszeństwo, gdy klucz i domena są ustawione.
+Test: **Panel → Integracje → Wyślij testowy e-mail**. Wiadomości zaległe z okresu bez konfiguracji
+zostaną wysłane automatycznie po restarcie.
 
 Wysyłane są: potwierdzenie zamówienia, dostęp do materiałów, voucher (PDF), nadanie przesyłki,
 gotowość do odbioru, kody logowania, linki (reset hasła, potwierdzenie adresu), przypomnienia o voucherach,
-prośby o opinię, potwierdzenia zgłoszeń i alerty operacyjne.
-
-## 3. SMS (SMSAPI.pl)
-
-| Zmienna | Skąd |
-|---|---|
-| `SMS_API_TOKEN` | SMSAPI → Ustawienia → Tokeny API (token OAuth z uprawnieniem „SMS”) |
-| `SMS_SENDER` | zatwierdzona nazwa nadawcy, maks. 11 znaków (np. `SENSORIA`) |
-
-SMS-y są **transakcyjne**: wysyłamy je tylko o zamówieniu klienta — nadanie przesyłki (z numerem
-przesyłki) i gotowość do odbioru w gabinecie, pod numer podany przy zamówieniu fizycznym. Treść jest
-bez polskich znaków (jeden tani segment). Test: **Panel → Integracje → Wyślij testowy SMS**.
-Historię SMS widzisz w szczegółach zamówienia obok historii e-maili.
-
-Aby użyć innego dostawcy, wystarczy dodać adapter w `apps/api/src/sensoria/modules/sms/provider.py`
-(interfejs `SmsProvider.send(to, text)`); reszta (kolejka, ponowienia, podgląd) działa bez zmian.
+prośby o opinię, potwierdzenia zgłoszeń i alerty operacyjne. SMS-ów nie wysyłamy.
 
 ## 4. InPost
 
@@ -81,7 +72,7 @@ Zmienna `INPOST_POINTS_API_URL` służy tylko do środowisk testowych.
 2. **Panel → Ustawienia → Dane nadawcy przesyłek** — nazwa, e-mail, telefon i adres, które pojawią się na etykiecie.
 3. W szczegółach zamówienia fizycznego pojawi się przycisk **„Utwórz przesyłkę InPost i etykietę”**:
    tworzy przesyłkę w InPost (paczkomat lub kurier), zapisuje numer, oznacza zamówienie jako wysłane,
-   wysyła klientowi e-mail i SMS, a etykieta PDF jest do pobrania w zamówieniu.
+   wysyła klientowi e-mail, a etykieta PDF jest do pobrania w zamówieniu.
 4. Rozmiar gabarytu paczkomatu (A/B/C) dobiera się z wysokości książek; wymiary i wagę uzupełnij przy produkcie.
 
 Bez tych zmiennych działa ścieżka ręczna: wpisujesz numer nadania w zamówieniu (powiadomienia idą tak samo).
@@ -91,16 +82,16 @@ zasiewane przez `python -m sensoria.seed`).
 ## 5. Logowanie przez Google (opcjonalne)
 
 `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` — Google Cloud Console → OAuth 2.0 Client ID (typ „Web”).
-Redirect URI: `https://<domena>/api/auth/google/callback`. Przycisk „Zaloguj przez Google” pojawia się
+Redirect URI: `https://sensoria.shop.pl/api/auth/google/callback`. Ekran zgody: typ „External”, zakresy `openid`, `email`, `profile`, status „In production”. Przycisk „Zaloguj przez Google” pojawia się
 dopiero po wpisaniu obu wartości.
 
 ## 6. Kopie zapasowe i serwer
-Patrz `docs/wdrozenie-vps.md` (VPS, domena, HTTPS, kopie na Dysk Google, monitoring).
+Patrz `docs/wdrozenie-vps.md` (VPS, domena, HTTPS, kopie zapasowe w OVH, monitoring).
 
 ## 7. Lista kontrolna „klucze”
 
 - [ ] Panel → Integracje: wszystkie wymagane pozycje „Skonfigurowane”
-- [ ] Testowy e-mail i SMS dotarły
+- [ ] Testowy e-mail dotarł (sprawdź też folder spam)
 - [ ] Płatność testowa Stripe kończy się statusem „Opłacone” i mailem
-- [ ] Zamówienie z książką: „Utwórz przesyłkę InPost” zwraca numer, etykietę, e-mail i SMS do klienta
+- [ ] Zamówienie z książką: „Utwórz przesyłkę InPost” zwraca numer, etykietę i e-mail do klienta
 - [ ] Klucze `sk_live…` wpisane dopiero po przejściu całej listy na kluczach testowych

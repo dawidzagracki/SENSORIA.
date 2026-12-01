@@ -218,7 +218,7 @@ function CreateForm() {
   const [kind, setKind] = useState("BOOK");
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
-  const [vat, setVat] = useState("RATE_5");
+  const [vat, setVat] = useState("EXEMPT");
   const [short, setShort] = useState("");
   const [stock, setStock] = useState("0");
   const [serviceName, setServiceName] = useState("");
@@ -302,12 +302,8 @@ function CreateForm() {
           value={kind}
           onChange={(e) => {
             setKind(e.target.value);
-            // Proposed standard rates: printed books and e-books 5%, everything else 23%.
-            setVat(
-              e.target.value === "BOOK" || e.target.value === "DIGITAL"
-                ? "RATE_5"
-                : "RATE_23",
-            );
+            // The seller is not a VAT payer (art. 113); change it if that ever changes.
+            setVat("EXEMPT");
           }}
         >
           {Object.entries(KIND).map(([v, l]) => (

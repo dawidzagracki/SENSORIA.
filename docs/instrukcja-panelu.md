@@ -106,3 +106,15 @@ Szkice stron `regulamin`, `polityka-prywatnosci`, `polityka-cookies`, `dostawa-i
 (z `apps/api`): `uv run --frozen --all-groups python -m sensoria.modules.content.legal_pages`. Strony powstają jako **szkice**,
 nigdy nie nadpisują edycji. Uzupełnij pola `[UZUPEŁNIJ]` (NIP, e-mail, życiorys autorki) w Strony i FAQ, każ prawnikowi sprawdzić
 treść i dopiero opublikuj.
+
+## Bezpieczeństwo konta (logowanie dwuskładnikowe)
+
+**Panel → Bezpieczeństwo** → „Skonfiguruj”: zeskanuj kod QR w aplikacji uwierzytelniającej (Google Authenticator,
+Microsoft Authenticator, 1Password), wpisz 6-cyfrowy kod i kliknij „Włącz”. Zapisz pokazane **kody zapasowe** —
+widzisz je tylko raz, każdy działa jeden raz i zastępuje kod z telefonu. Przy logowaniu po haśle podajesz kod.
+Gdy sklep wymaga 2FA, panel poprosi o konfigurację przy pierwszym logowaniu i nie da się go wyłączyć.
+
+## VAT
+
+Sprzedawca jest zwolniony podmiotowo z VAT (art. 113), więc produkty mają stawkę „zw.”, a na fakturze jest
+adnotacja ze strony **Ustawienia → Dane sprzedawcy**. Faktury w PDF przekazuj do KSeF samodzielnie.
