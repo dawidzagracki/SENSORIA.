@@ -74,7 +74,7 @@ export function ShopFooter({ demoEnabled }: { demoEnabled: boolean }) {
       <div className="border-t border-border">
         <div className="mx-auto flex max-w-page-shell flex-wrap items-center justify-between gap-3 px-4 py-4 text-caption text-ink-muted">
           <p>{copyrightText}</p>
-          <p>sensoria.shop</p>
+          <p>sensoria.shop.pl</p>
         </div>
       </div>
     </footer>

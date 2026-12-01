@@ -35,7 +35,7 @@ def _settings(**extra: Any) -> Settings:
 
 
 MAIL = OutgoingMail(
-    message_id="<1@sensoria.shop>",
+    message_id="<1@sensoria.shop.pl>",
     to="klient@example.test",
     subject="Zamówienie żółte",
     html="<p>Cześć</p>",

@@ -1,5 +1,5 @@
 export const announcementText =
-  "Materiały cyfrowe dostajesz od razu po opłaceniu · książki wysyłamy InPostem · sensoria.shop";
+  "Materiały cyfrowe dostajesz od razu po opłaceniu · książki wysyłamy InPostem · sensoria.shop.pl";
 
 export const productCategoryLinks = [
   { label: "Vouchery", href: "/sklep?kind=VOUCHER" },

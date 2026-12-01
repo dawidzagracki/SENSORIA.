@@ -44,9 +44,9 @@ Uzupełnij **wyłącznie na serwerze** (plik `.env` nie trafia do gita):
 
 | Zmienna | Wartość |
 |---|---|
-| `DOMAIN` | np. `sensoria.shop` |
-| `SITE_URL` | `https://sensoria.shop` (bez ukośnika na końcu) |
-| `NEXT_PUBLIC_API_URL` | `https://sensoria.shop/api` |
+| `DOMAIN` | np. `sensoria.shop.pl` |
+| `SITE_URL` | `https://sensoria.shop.pl` (bez ukośnika na końcu) |
+| `NEXT_PUBLIC_API_URL` | `https://sensoria.shop.pl/api` |
 | `POSTGRES_PASSWORD` | losowe hasło: `openssl rand -base64 32` |
 | `SECRET_KEY` | losowy klucz ≥ 32 znaki: `openssl rand -hex 32` |
 | `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` | z panelu Stripe |
@@ -66,7 +66,7 @@ docker compose -f docker-compose.yml exec api alembic upgrade head
 docker compose -f docker-compose.yml exec api python -m sensoria.seed
 docker compose -f docker-compose.yml exec api python -m sensoria.modules.catalog.seed   # tylko dane demonstracyjne — pomiń na produkcji
 docker compose -f docker-compose.yml ps        # wszystkie usługi: healthy / running
-curl -fsS https://sensoria.shop/api/health/deep
+curl -fsS https://sensoria.shop.pl/api/health/deep
 ```
 
 Migracje **nie** uruchamiają się automatycznie. Nigdy nie wykonuj `alembic downgrade` na produkcji.
@@ -79,7 +79,7 @@ docker compose -f docker-compose.yml exec api \
 # program zapyta o hasło (min. 12 znaków); dla obsługi użyj --role staff
 ```
 
-Panel jest pod `https://sensoria.shop/admin/logowanie`. Po 5 błędnych logowaniach konto blokuje się na
+Panel jest pod `https://sensoria.shop.pl/admin/logowanie`. Po 5 błędnych logowaniach konto blokuje się na
 15 minut. Hasło zmienisz ponownym uruchomieniem polecenia z tym samym adresem e-mail.
 
 ## 6. Dane sprzedawcy i ustawienia, bez których nic się nie wystawi
@@ -96,7 +96,7 @@ Zaloguj się do panelu → **Ustawienia** (tylko właścicielka). Aplikacja nie 
 
 ## 7. Stripe
 
-1. W panelu Stripe dodaj endpoint webhooka: `https://sensoria.shop/api/payments/webhooks/stripe`.
+1. W panelu Stripe dodaj endpoint webhooka: `https://sensoria.shop.pl/api/payments/webhooks/stripe`.
 2. Zaznacz zdarzenia: `checkout.session.completed`, `checkout.session.async_payment_succeeded`,
    `checkout.session.async_payment_failed`, `checkout.session.expired`.
 3. Skopiuj „Signing secret” do `STRIPE_WEBHOOK_SECRET`, zrestartuj API:
@@ -127,7 +127,7 @@ Przetestuj odtworzenie **przed** uruchomieniem sprzedaży i potem co kwartał. P
 
 ## 9. Monitoring
 
-* W zewnętrznym monitorze (np. UptimeRobot) dodaj `https://sensoria.shop/api/health/deep` —
+* W zewnętrznym monitorze (np. UptimeRobot) dodaj `https://sensoria.shop.pl/api/health/deep` —
   odpowiada 503, gdy kolejka maili stoi, są niewysłane wiadomości albo zawieszone PDF-y vouchera.
 * Opcjonalnie: `*/5 * * * * /opt/sensoria/scripts/uptime-check.sh` z `ALERT_WEBHOOK`.
 * Alerty o nieudanych płatnościach, niezgodnych kwotach, konfliktach magazynowych i niewysłanych mailach

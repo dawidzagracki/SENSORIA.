@@ -47,7 +47,7 @@ PAGES: dict[str, dict[str, Any]] = {
         "blocks": [
             h("§1 Postanowienia ogólne"),
             p(
-                f"Sklep internetowy dostępny pod adresem sensoria.shop prowadzi: {SELLER}; {CONTACT}."
+                f"Sklep internetowy dostępny pod adresem sensoria.shop.pl prowadzi: {SELLER}; {CONTACT}."
             ),
             p(
                 "Regulamin określa zasady korzystania ze sklepu i zawierania umów sprzedaży na odległość. "

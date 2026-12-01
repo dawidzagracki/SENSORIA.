@@ -147,7 +147,7 @@ export function AudioSamplePlayer({
         />
       </label>
       <p className="text-caption text-ink-muted">
-        Darmowy fragment · pełna wersja dostępna w sensoria.shop
+        Darmowy fragment · pełna wersja dostępna w sensoria.shop.pl
       </p>
       {error ? (
         <p className="text-body-small text-on-danger" role="alert">

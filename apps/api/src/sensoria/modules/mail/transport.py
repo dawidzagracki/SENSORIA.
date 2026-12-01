@@ -171,5 +171,5 @@ class SMTPTransport:
         return await asyncio.to_thread(self._send_blocking, mail)
 
 
-def new_message_id(domain_hint: str = "sensoria.shop") -> str:
+def new_message_id(domain_hint: str = "sensoria.shop.pl") -> str:
     return make_msgid(domain=domain_hint)

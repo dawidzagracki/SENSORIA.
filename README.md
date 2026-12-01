@@ -424,7 +424,7 @@ API udostępnia publiczny fragment produktu cyfrowego lub audiobooka, jeśli pro
 
 W etapie [38] nie ma jeszcze docelowego magazynu plików. Tymczasowy adapter lokalny `LocalSampleStorage` zapisuje próbki w oddzielnych katalogach `SAMPLE_STORAGE_ROOT/pdf/` i `SAMPLE_STORAGE_ROOT/audio/`; w Dockerze domyślny root to `/app/uploads/samples`, w nazwanym wolumenie `uploads_data`. Pełne płatne pliki nie są rozwiązywane ani serwowane przez ten adapter. W kodzie adaptera jest `TODO [38]` do podłączenia docelowego magazynu. Katalogi dostają tryb `0700`, pliki `0600` na systemach POSIX. Nie umieszczaj żadnego pełnego materiału w `public/`, katalogu próbek ani jego podkatalogach.
 
-Każdy próbny plik trzeba przygotować redakcyjnie osobno — endpoint nie wycina fragmentu z pełnej publikacji. Dla PDF przygotuj plik, w którym stopka jest częścią każdej strony i brzmi dokładnie: „Fragment bezpłatny · pełna wersja dostępna w sensoria.shop”. Obejrzyj wyrenderowane strony przed instalacją. Następnie z katalogu `apps/api` włącz go do magazynu i ustaw metadane produktu:
+Każdy próbny plik trzeba przygotować redakcyjnie osobno — endpoint nie wycina fragmentu z pełnej publikacji. Dla PDF przygotuj plik, w którym stopka jest częścią każdej strony i brzmi dokładnie: „Fragment bezpłatny · pełna wersja dostępna w sensoria.shop.pl”. Obejrzyj wyrenderowane strony przed instalacją. Następnie z katalogu `apps/api` włącz go do magazynu i ustaw metadane produktu:
 
 ```powershell
 uv run --frozen --all-groups python -m sensoria.modules.catalog.sample_cli --slug <slug-produktu> --file <ścieżka-do-przygotowanego-fragmentu.pdf> --kind pdf --pages <liczba-stron>

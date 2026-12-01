@@ -80,7 +80,7 @@ test("odtwarzacz próbki jest jawny, klawiaturowy i nie startuje przy wejściu",
   const play = page.getByRole("button", { name: "Odtwórz darmową próbkę" });
   await expect(play).toBeVisible();
   await expect(
-    page.getByText("Darmowy fragment · pełna wersja dostępna w sensoria.shop"),
+    page.getByText("Darmowy fragment · pełna wersja dostępna w sensoria.shop.pl"),
   ).toBeVisible();
   await play.focus();
   await page.keyboard.press("Enter");

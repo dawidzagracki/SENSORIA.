@@ -87,7 +87,7 @@ COURSE = []
 for _n, _t in enumerate(_LESSONS, start=1):
     COURSE.append((f"Lekcja {_n}: " + _t, "\n\n".join(LOREM), f"Lekcja {_n}: {_t}"))
     COURSE.append((f"Lekcja {_n}: ćwiczenie", "\n\n".join(reversed(LOREM)), None))
-FOOTER = "Fragment bezpłatny · pełna wersja dostępna w sensoria.shop"
+FOOTER = "Fragment bezpłatny · pełna wersja dostępna w sensoria.shop.pl"
 print(json.dumps({
     "covers": {
         "book": cover("Integracja sensoryczna w codzienności", "Praktyczny poradnik dla rodziców", (47, 111, 94), (20, 52, 60)),

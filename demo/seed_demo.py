@@ -166,7 +166,7 @@ def main() -> None:
         "ops.alerts.v1": {"email": "wlascicielka@sensoria.demo"},
         "shipping.sender.v1": {"company_name": "SENSORIA TERAPIA ANNA PARAKIEWICZ", "email": "sensoriaolsztyn@gmail.com", "phone": "600100200", "street": "ul. Biskupa Tomasza Wilczyńskiego", "building_number": "2/11", "city": "Olsztyn", "post_code": "10-686"},
         "vouchers.public.v1": {"contact_email": "sensoriaolsztyn@gmail.com", "contact_phone": "+48 600 100 200",
-                               "booking_url": "https://sensoria.shop/rezerwacja",
+                               "booking_url": "https://sensoria.shop.pl/rezerwacja",
                                "booking_instructions": "Zadzwoń lub napisz, podając kod vouchera — umówimy termin dopasowany do Ciebie."},
     }.items():
         s, b, _ = A("PUT", f"/settings/{key}", {"value": value})
