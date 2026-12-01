@@ -295,16 +295,7 @@ asyncio.run(main())
     for slug in ("regulamin", "polityka-prywatnosci", "polityka-cookies", "dostawa-i-platnosci", "o-autorce"):
         s, b, _ = A("POST", f"/pages/{slug}/publish")
         step(f"strona {slug}", s == 200, b)
-    for category, q, a in (
-        ("Zamówienia", "Jak złożyć zamówienie?", "Dodaj produkty do koszyka, uzupełnij dane i zapłać BLIK-iem lub kartą. Konto nie jest potrzebne."),
-        ("Zamówienia", "Czy dostanę fakturę?", "Paragon wystawiamy automatycznie. Fakturę VAT wystawimy po podaniu NIP w zamówieniu."),
-        ("Pliki cyfrowe", "Kiedy dostanę e-booka lub audiobooka?", "Od razu po opłaceniu — w bibliotece konta i w wiadomości e-mail."),
-        ("Pliki cyfrowe", "Czy mogę zwrócić produkt cyfrowy?", "Po rozpoczęciu pobierania prawo odstąpienia wygasa za Twoją zgodą wyrażoną w zamówieniu."),
-        ("Vouchery", "Jak zrealizować voucher?", "Podaj kod z vouchera w gabinecie lub podczas rezerwacji wizyty online."),
-        ("Dostawa", "Ile kosztuje dostawa książki?", "Paczkomat 12 zł, kurier 18 zł, odbiór w gabinecie bezpłatnie; od 150 zł dostawa gratis."),
-    ):
-        s, b, _ = A("POST", "/faq", {"category": category, "question": q, "answer": a, "published": True})
-        step(f"FAQ: {q}", s == 201, b)
+    # The FAQ comes from sensoria.modules.content.legal_pages (installed above).
 
     # ---------------------------------------------------------------- purchases through the shop
     def buy(email, items, *, name=("Jan", "Nowak"), method="blik", delivery=None, code=None, pay=True, review_consent=True):

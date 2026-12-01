@@ -230,9 +230,16 @@ test("panel: do wysyłki trafiają tylko zamówienia fizyczne", async ({
   );
   await expect(page.getByRole("heading", { name: "Zamówienia" })).toBeVisible();
   await expect(page.locator("tbody tr").first()).toBeVisible();
+  // The table first shows the unfiltered list and then the filtered one; wait for it to settle.
+  await expect
+    .poll(async () => {
+      const texts = await page.locator("tbody tr").allInnerTexts();
+      return (
+        texts.length > 0 && texts.every((t) => t.includes("Do realizacji"))
+      );
+    })
+    .toBe(true);
   const rows = await page.locator("tbody tr").allInnerTexts();
-  expect(rows.length).toBeGreaterThan(0);
-  for (const row of rows) expect(row).toContain("Do realizacji");
   await page.goto("/admin");
   await expect(
     page.getByRole("link", { name: /Przesyłki fizyczne do realizacji/ }),

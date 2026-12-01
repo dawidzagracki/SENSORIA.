@@ -1,10 +1,6 @@
 import { createHmac } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
-import {
-  acceptEssentialCookies,
-  expectNoServerError,
-  STAFF,
-} from "./helpers";
+import { acceptEssentialCookies, expectNoServerError, STAFF } from "./helpers";
 
 test.beforeEach(async ({ context, baseURL }) => {
   await acceptEssentialCookies(context, baseURL!);
@@ -53,10 +49,9 @@ test("logowanie dwuskładnikowe: włączenie, kod przy logowaniu, kod zapasowy, 
   const enrolStep = currentStep();
   await page.getByLabel("Kod z aplikacji").fill(totp(secret, enrolStep));
   await page.getByRole("button", { name: "Włącz", exact: true }).click();
-  const codes = await page
-    .getByRole("list", { name: "Kody zapasowe" })
-    .getByRole("listitem")
-    .allInnerTexts();
+  const list = page.getByRole("list", { name: "Kody zapasowe" });
+  await expect(list).toBeVisible();
+  const codes = await list.getByRole("listitem").allInnerTexts();
   expect(codes.length).toBeGreaterThanOrEqual(8);
   await page.getByRole("button", { name: "Zapisałam kody" }).click();
   await page.getByRole("button", { name: "Wyloguj" }).first().click();
@@ -78,8 +73,6 @@ test("logowanie dwuskładnikowe: włączenie, kod przy logowaniu, kod zapasowy, 
   await page
     .getByRole("button", { name: "Wyłącz logowanie dwuskładnikowe" })
     .click();
-  await expect(
-    page.getByRole("button", { name: "Skonfiguruj" }),
-  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Skonfiguruj" })).toBeVisible();
   await expectNoServerError(page);
 });
