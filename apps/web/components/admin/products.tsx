@@ -300,7 +300,15 @@ function CreateForm() {
         <select
           className={inputClass}
           value={kind}
-          onChange={(e) => setKind(e.target.value)}
+          onChange={(e) => {
+            setKind(e.target.value);
+            // Proposed standard rates: printed books and e-books 5%, everything else 23%.
+            setVat(
+              e.target.value === "BOOK" || e.target.value === "DIGITAL"
+                ? "RATE_5"
+                : "RATE_23",
+            );
+          }}
         >
           {Object.entries(KIND).map(([v, l]) => (
             <option key={v} value={v}>

@@ -5,7 +5,6 @@ import {
   expectNoServerError,
   findSquareControls,
   mailLink,
-  waitForSms,
 } from "./helpers";
 
 test.beforeEach(async ({ context, baseURL }) => {
@@ -76,7 +75,7 @@ test("zamówienie: dodanie notatki wewnętrznej i oznaczenie wysyłki z numerem"
   await expect(page.getByText(note)).toBeVisible();
 });
 
-test("zamówienie z książką: przesyłka InPost, etykieta, e-mail i SMS do klienta", async ({
+test("zamówienie z książką: przesyłka InPost, etykieta, e-mail do klienta", async ({
   page,
   context,
 }) => {
@@ -128,9 +127,6 @@ test("zamówienie z książką: przesyłka InPost, etykieta, e-mail i SMS do kli
   // The customer gets an e-mail with the tracking number...
   const mail = await mailLink(context, email, new RegExp(number));
   expect(mail).toContain(number);
-  // ...and an SMS (fake SMSAPI keeps what it was asked to send).
-  const sms = await waitForSms(context, number);
-  expect(sms).toContain("SENSORIA");
   await expectNoServerError(page);
 });
 
@@ -243,7 +239,7 @@ test("panel: do wysyłki trafiają tylko zamówienia fizyczne", async ({
   ).toContainText(String(rows.length));
 });
 
-test("panel → Integracje: stan kluczy oraz testowy e-mail i SMS", async ({
+test("panel → Integracje: stan kluczy oraz testowy e-mail", async ({
   page,
   context,
 }) => {
@@ -252,8 +248,7 @@ test("panel → Integracje: stan kluczy oraz testowy e-mail i SMS", async ({
   await expect(page.getByRole("heading", { name: "Integracje" })).toBeVisible();
   for (const name of [
     "Płatności Stripe",
-    "Poczta e-mail (SMTP)",
-    "SMS (SMSAPI.pl)",
+    "Poczta e-mail (Mailgun lub SMTP)",
     "InPost — mapa punktów",
     "InPost — nadawanie przesyłek (ShipX)",
     "Logowanie przez Google",
@@ -268,9 +263,5 @@ test("panel → Integracje: stan kluczy oraz testowy e-mail i SMS", async ({
   await expect(page.getByText(/trafiła do kolejki/).first()).toBeVisible();
   const mail = await mailLink(context, to, /poczta sklepu działa poprawnie/);
   expect(mail).toBeTruthy();
-  await page.getByLabel(/Numer telefonu/).fill("601 202 303");
-  await page.getByRole("button", { name: "Wyślij testowy SMS" }).click();
-  await expect(page.getByText(/SMS testowy trafił/)).toBeVisible();
-  await waitForSms(context, "test SMS");
   await expectNoServerError(page);
 });

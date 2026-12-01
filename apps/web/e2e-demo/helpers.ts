@@ -5,6 +5,10 @@ export const CUSTOMER = {
   email: "anna.kowalska@sensoria.demo",
   password: "Demo-Sensoria-2026",
 };
+export const STAFF = {
+  email: "obsluga@sensoria.demo",
+  password: "Demo-Sensoria-2026",
+};
 export const ADMIN = {
   email: "wlascicielka@sensoria.demo",
   password: "Demo-Sensoria-2026",
@@ -251,31 +255,4 @@ export async function clearMailFor(context: BrowserContext, to: string) {
   } finally {
     await page.close();
   }
-}
-
-/** Fake SMSAPI (demo stack) keeps every message it was asked to send; wait until one contains text. */
-export async function waitForSms(
-  context: BrowserContext,
-  text: string,
-  timeoutMs = 60_000,
-): Promise<string> {
-  const page = await context.newPage();
-  try {
-    const deadline = Date.now() + timeoutMs;
-    while (Date.now() < deadline) {
-      await page.goto("http://localhost:9911/sms/messages.json");
-      const messages = JSON.parse(
-        await page.locator("body").innerText(),
-      ) as Array<{
-        to: string;
-        text: string;
-      }>;
-      const found = messages.find((message) => message.text.includes(text));
-      if (found) return found.text;
-      await page.waitForTimeout(1500);
-    }
-  } finally {
-    await page.close();
-  }
-  throw new Error(`Brak SMS zawierającego ${text}`);
 }

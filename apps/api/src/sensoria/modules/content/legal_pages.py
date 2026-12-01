@@ -21,8 +21,11 @@ from sensoria.modules.admin import models as _admin_models  # noqa: F401  (regis
 
 from .models import ContentPage
 
-SELLER = "Sensoria Terapia — Anna Parakiewicz, ul. Knosały 7B/A, 10-015 Olsztyn, NIP: [UZUPEŁNIJ]"
-CONTACT = "adres e-mail: [UZUPEŁNIJ]"
+SELLER = (
+    "SENSORIA TERAPIA ANNA PARAKIEWICZ (jednoosobowa działalność gospodarcza wpisana do CEIDG), "
+    "siedziba: ul. Biskupa Tomasza Wilczyńskiego 2 lok. 11, 10-686 Olsztyn, NIP: 8451692518, REGON: 368846134"
+)
+CONTACT = "adres e-mail: sensoriaolsztyn@gmail.com"
 
 
 def h(text: str) -> dict[str, Any]:
@@ -63,8 +66,8 @@ PAGES: dict[str, dict[str, Any]] = {
                 "audiobooki — treści cyfrowe dostępne do odsłuchu w przeglądarce.",
             ),
             p(
-                "Ceny podane w sklepie są cenami brutto w złotych polskich i zawierają podatek VAT według stawki "
-                "wskazanej przy produkcie. Przy obniżkach sklep podaje najniższą cenę z 30 dni przed obniżką."
+                "Ceny podane w sklepie są cenami brutto w złotych polskich i zawierają podatek VAT w obowiązującej stawce. "
+                "Przy obniżkach sklep podaje najniższą cenę z 30 dni przed obniżką."
             ),
             h("§3 Składanie zamówień"),
             p(
@@ -84,7 +87,7 @@ PAGES: dict[str, dict[str, Any]] = {
             p(
                 "Zamówienie jest uznawane za opłacone po potwierdzeniu płatności przez operatora. Potwierdzenie "
                 "zamówienia oraz paragon lub faktura VAT są dostępne na stronie zamówienia i wysyłane e-mailem. "
-                "Fakturę VAT wystawiamy na dane firmy podane w zamówieniu."
+                "Fakturę VAT wystawiamy na dane firmy podane w zamówieniu, w formie ustrukturyzowanej za pośrednictwem Krajowego Systemu e-Faktur (KSeF), a jej wizualizację PDF przekazujemy e-mailem i w koncie klienta."
             ),
             h("§5 Dostawa i wydanie produktów"),
             ul(
@@ -92,7 +95,7 @@ PAGES: dict[str, dict[str, Any]] = {
                 "w bibliotece klienta i w linku z wiadomości e-mail. Pliki PDF są oznaczane danymi nabywcy.",
                 "Vouchery są wystawiane po potwierdzeniu płatności i przesyłane e-mailem w formie pliku PDF z kodem. "
                 "Voucher w prezencie wysyłamy obdarowanej osobie w wybranym dniu.",
-                "Książki wysyłamy przesyłką InPost (Paczkomat lub kurier) albo wydajemy w gabinecie przy ul. Knosały 7B/A "
+                "Książki wysyłamy przesyłką InPost (Paczkomat lub kurier) albo wydajemy w gabinecie przy ul. Ryszarda Knosały 7B/A "
                 "w Olsztynie. Koszt dostawy jest podawany w koszyku przed złożeniem zamówienia; odbiór w gabinecie jest bezpłatny.",
             ),
             p("O nadaniu przesyłki i o gotowości zamówienia do odbioru informujemy e-mailem."),
@@ -138,8 +141,9 @@ PAGES: dict[str, dict[str, Any]] = {
             p("Zasady przetwarzania danych osobowych opisuje Polityka prywatności."),
             h("§11 Postanowienia końcowe"),
             p(
-                "Konsument może skorzystać z pozasądowych sposobów rozpatrywania sporów, w tym z platformy internetowej "
-                "dostępnej pod adresem ec.europa.eu/consumers/odr, oraz z pomocy powiatowego (miejskiego) rzecznika konsumentów."
+                "Konsument może skorzystać z pozasądowych sposobów rozpatrywania reklamacji i dochodzenia roszczeń, w tym "
+                "z mediacji lub polubownego sądu konsumenckiego, a także z pomocy powiatowego (miejskiego) rzecznika konsumentów "
+                "oraz Urzędu Ochrony Konkurencji i Konsumentów. Informacje o tych sposobach są dostępne na stronie uokik.gov.pl."
             ),
             p(
                 "Do umów zawieranych w sklepie stosuje się prawo polskie. Regulamin może zostać zmieniony; zmiana nie "
@@ -244,7 +248,7 @@ PAGES: dict[str, dict[str, Any]] = {
             h("Książki papierowe"),
             ul(
                 "Paczkomat InPost lub kurier InPost — koszt i próg darmowej dostawy widzisz w koszyku;",
-                "odbiór osobisty w gabinecie, ul. Knosały 7B/A w Olsztynie — bezpłatnie; napiszemy, gdy zamówienie będzie gotowe.",
+                "odbiór osobisty w gabinecie, ul. Ryszarda Knosały 7B/A w Olsztynie — bezpłatnie; napiszemy, gdy zamówienie będzie gotowe.",
             ),
             p(
                 "Gdy paczka zostanie nadana, dostaniesz e-mail z numerem przesyłki i linkiem do śledzenia."
@@ -257,21 +261,151 @@ PAGES: dict[str, dict[str, Any]] = {
     },
     "o-autorce": {
         "title": "O autorce",
-        "summary": "Anna Parakiewicz i gabinet Sensoria w Olsztynie.",
+        "summary": "Anna Parakiewicz — psycholog, terapeutka i diagnostka z ponad dwudziestoletnim doświadczeniem.",
         "blocks": [
+            h("Cześć, jestem Anna"),
+            p("Psycholog"),
             p(
-                "Anna Teresa Parakiewicz prowadzi w Olsztynie gabinet Sensoria — Instytut Diagnozy i Terapii. Materiały w sklepie "
-                "powstają z pracy z dziećmi i rodzinami: książki, e-booki, kursy i audiobooki o zmysłach, integracji sensorycznej "
-                "i bliskości."
+                "Psycholog, specjalista st. podyplom. neuropsychologii, seksuologii, Logoterapii wg. V. Frankla, terapeuta i "
+                "instruktor oraz superwizor Integracji Sensorycznej, specjalista wczesnej interwencji i terapii pedagogicznej, "
+                "trener TUS, wykładowca akademicki, autorka publikacji z zakresu Integracji Sensorycznej i wspierania rozwoju "
+                "z ponad dwudziestoletnim doświadczeniem."
             ),
             p(
-                "[UZUPEŁNIJ: krótki życiorys, wykształcenie, doświadczenie i zdjęcie — treść zatwierdza autorka]"
+                "Absolwentka Uniwersytetu Warmińsko-Mazurskiego w Olsztynie, Akademii Pedagogiki Specjalnej w Warszawie, "
+                "Akademii Kujawsko-Pomorskiej w Bydgoszczy, Wyższej Szkoły Biznesu-National Louis University. Były pracownik "
+                "Ośrodka Wczesnej Interwencji, Stowarzyszenia Wyjątkowe Serce, Poradni Psychologiczno-Pedagogicznej i Instytutu "
+                "Hiltona Perkinsa w USA. Od 1999 r. zajmuje się diagnozą i terapią dzieci. W SENSORIA TERAPIA przeprowadza "
+                "diagnozę rozwoju i funkcjonalną, Integracji Sensorycznej, autyzmu i ADHD oraz zaburzeń przetwarzania słuchowego "
+                "za pomocą różnych narzędzi, w tym ADOS-2."
+            ),
+            p(
+                "Prowadzi terapię osób dorosłych, młodzieży i dzieci, terapię metodą Integracji Sensorycznej i terapię widzenia, "
+                "dbając o rozwój dziecka we wszystkich sferach. Mama dwójki dorosłych już dzieci. Miłośniczka fotografii. "
+                "W czasie wolnym notorycznie sadzi drzewa."
             ),
             h("Gabinet"),
-            p("ul. Knosały 7B/A, 10-015 Olsztyn. Wejście bezpośrednio z ulicy, parter."),
+            p(
+                "SENSORIA TERAPIA, ul. Ryszarda Knosały 7B/A, 10-015 Olsztyn. Wejście bezpośrednio z ulicy, parter."
+            ),
+            p("Kontakt: sensoriaolsztyn@gmail.com · strona gabinetu: sensoriacenter.eu"),
         ],
     },
 }
+
+
+FAQ: tuple[tuple[str, str, str], ...] = (
+    (
+        "Zamówienia",
+        "Jak złożyć zamówienie?",
+        "Dodaj produkty do koszyka, uzupełnij dane i zapłać BLIK-iem lub kartą. Konto nie jest potrzebne — wystarczy adres e-mail, na który wyślemy potwierdzenie i materiały.",
+    ),
+    (
+        "Zamówienia",
+        "Czy muszę mieć konto?",
+        "Nie. Jeśli chcesz wrócić do kupionych materiałów, zaloguj się kodem wysłanym na adres e-mail użyty w zamówieniu — konto powstanie automatycznie.",
+    ),
+    (
+        "Zamówienia",
+        "Jak zapłacić?",
+        "BLIK-iem, kartą płatniczą albo przez Google Pay lub Apple Pay. Płatność obsługuje Stripe — dane karty nie trafiają do sklepu.",
+    ),
+    (
+        "Zamówienia",
+        "Czy dostanę fakturę?",
+        "Paragon wystawiamy automatycznie. Fakturę VAT wystawimy na firmę, jeśli podasz NIP w zamówieniu — dostaniesz ją e-mailem i znajdziesz w koncie.",
+    ),
+    (
+        "Zamówienia",
+        "Zapłaciłam/em, a nie widzę zamówienia.",
+        "Potwierdzenie przychodzi po zaksięgowaniu płatności, zwykle w ciągu kilku minut. Jeśli go nie ma, sprawdź folder spam, a potem napisz do nas — podaj numer zamówienia.",
+    ),
+    (
+        "Pliki cyfrowe",
+        "Kiedy dostanę e-booka, kurs lub audiobooka?",
+        "Od razu po opłaceniu — w bibliotece konta i w linku z wiadomości e-mail.",
+    ),
+    (
+        "Pliki cyfrowe",
+        "Na jakim urządzeniu mogę czytać i słuchać?",
+        "Materiały otwierasz w przeglądarce na komputerze, tablecie lub telefonie; pliki PDF możesz też pobrać. Audiobooka odsłuchasz w odtwarzalniku w koncie.",
+    ),
+    (
+        "Pliki cyfrowe",
+        "Dlaczego plik PDF zawiera moje dane?",
+        "Każdy egzemplarz jest oznaczany danymi nabywcy. Chroni to autorkę przed nielegalnym rozpowszechnianiem; materiał jest przeznaczony do Twojego użytku.",
+    ),
+    (
+        "Pliki cyfrowe",
+        "Czy mogę zwrócić produkt cyfrowy?",
+        "Po rozpoczęciu dostarczania treści cyfrowej prawo odstąpienia wygasa, o czym informujemy w zamówieniu i prosimy o Twoją zgodę przed zakupem.",
+    ),
+    (
+        "Vouchery",
+        "Jak zrealizować voucher?",
+        "Podaj kod z vouchera podczas umawiania wizyty w gabinecie lub online — umówimy termin dopasowany do Ciebie.",
+    ),
+    (
+        "Vouchery",
+        "Jak długo jest ważny voucher?",
+        "Termin ważności jest wskazany na voucherze. Przed jego końcem przypomnimy Ci o nim e-mailem, a po upływie możesz poprosić o przedłużenie.",
+    ),
+    (
+        "Vouchery",
+        "Czy mogę kupić voucher w prezencie?",
+        "Tak. Wybierz opcję prezentu i dzień wysyłki — voucher w PDF trafi do obdarowanej osoby we wskazanym terminie.",
+    ),
+    (
+        "Dostawa",
+        "Jak wysyłacie książki?",
+        "Paczkomatem lub kurierem InPost albo osobiście w gabinecie przy ul. Ryszarda Knosały 7B/A w Olsztynie. Koszt widzisz w koszyku przed płatnością.",
+    ),
+    (
+        "Dostawa",
+        "Jak śledzić przesyłkę?",
+        "Po nadaniu paczki wyślemy e-mail z numerem przesyłki i linkiem do śledzenia.",
+    ),
+    (
+        "Zwroty",
+        "Jak odstąpić od umowy lub złożyć reklamację?",
+        "Skorzystaj z formularzy w sekcji Pomoc („Odstąpienie od umowy” i „Zwroty i reklamacje”) albo napisz na sensoriaolsztyn@gmail.com. Odpowiadamy w ciągu 14 dni.",
+    ),
+    (
+        "Zwroty",
+        "Kto pokrywa koszt odesłania książki?",
+        "Przy odstąpieniu od umowy koszt odesłania ponosi kupujący. Zwracamy pieniądze w ciągu 14 dni od otrzymania oświadczenia, nie wcześniej niż po odbiorze książki lub dowodzie jej odesłania.",
+    ),
+    (
+        "Opinie",
+        "Kto może wystawić opinię?",
+        "Tylko osoba, która kupiła dany produkt. Opinie sprawdzamy przed publikacją; prośbę o opinię wysyłamy wyłącznie za zgodą.",
+    ),
+    (
+        "Kontakt",
+        "Jak się z Wami skontaktować?",
+        "Napisz na sensoriaolsztyn@gmail.com albo skorzystaj z formularzy w sekcji Pomoc.",
+    ),
+)
+
+
+async def install_faq() -> int:
+    """Seed the FAQ only into an empty table, so later edits and deletions are respected."""
+    from .models import FaqEntry
+
+    async with SessionFactory() as session, session.begin():
+        if await session.scalar(select(FaqEntry.id).limit(1)) is not None:
+            return 0
+        for position, (category, question, answer) in enumerate(FAQ):
+            session.add(
+                FaqEntry(
+                    category=category,
+                    question=question,
+                    answer=answer,
+                    position=position,
+                    published=True,
+                )
+            )
+    return len(FAQ)
 
 
 async def install(*, publish: bool = False) -> dict[str, str]:
@@ -302,8 +436,13 @@ def main() -> None:
         "--publish", action="store_true", help="opublikuj od razu (po weryfikacji prawnej)"
     )
     args = parser.parse_args()
-    for slug, state in asyncio.run(install(publish=args.publish)).items():
-        print(f"{slug}: {state}")
+
+    async def run() -> None:
+        for slug, state in (await install(publish=args.publish)).items():
+            print(f"{slug}: {state}")
+        print(f"FAQ: dodano {await install_faq()} pytań")
+
+    asyncio.run(run())
 
 
 if __name__ == "__main__":

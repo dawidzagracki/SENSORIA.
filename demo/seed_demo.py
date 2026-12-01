@@ -161,11 +161,11 @@ def main() -> None:
 
     # settings
     for key, value in {
-        "company.seller.v1": {"name": "Sensoria Terapia — Anna Parakiewicz", "street": "ul. Knosały 7B/A", "postal_code": "10-015", "city": "Olsztyn", "nip": "5260250995"},
+        "company.seller.v1": {"name": "SENSORIA TERAPIA ANNA PARAKIEWICZ", "street": "ul. Biskupa Tomasza Wilczyńskiego 2 lok. 11", "postal_code": "10-686", "city": "Olsztyn", "nip": "8451692518"},
         "orders.delivery.v1": {"parcel_locker_cost_grosz": 1200, "courier_cost_grosz": 1800, "free_shipping_threshold_grosz": 15000, "incentive_threshold_grosz": 5000, "vat_rate": "RATE_23"},
         "ops.alerts.v1": {"email": "wlascicielka@sensoria.demo"},
-        "shipping.sender.v1": {"company_name": "Sensoria Terapia", "email": "sklep@sensoria.demo", "phone": "600100200", "street": "ul. Knosały", "building_number": "7B/A", "city": "Olsztyn", "post_code": "10-015"},
-        "vouchers.public.v1": {"contact_email": "kontakt@sensoria.demo", "contact_phone": "+48 600 100 200",
+        "shipping.sender.v1": {"company_name": "SENSORIA TERAPIA ANNA PARAKIEWICZ", "email": "sensoriaolsztyn@gmail.com", "phone": "600100200", "street": "ul. Biskupa Tomasza Wilczyńskiego", "building_number": "2/11", "city": "Olsztyn", "post_code": "10-686"},
+        "vouchers.public.v1": {"contact_email": "sensoriaolsztyn@gmail.com", "contact_phone": "+48 600 100 200",
                                "booking_url": "https://sensoria.shop/rezerwacja",
                                "booking_instructions": "Zadzwoń lub napisz, podając kod vouchera — umówimy termin dopasowany do Ciebie."},
     }.items():

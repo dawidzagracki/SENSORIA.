@@ -21,7 +21,10 @@ export const footerColumns = [
     kind: "brand",
     items: [
       { label: "SENSORIA.", href: "/" },
-      { label: "ul. Knosały 7B/A, 10-015 Olsztyn.", href: null },
+      {
+        label: "Gabinet: ul. Ryszarda Knosały 7B/A, 10-015 Olsztyn.",
+        href: null,
+      },
       { label: "Wejście bezpośrednio z ulicy, parter.", href: null },
     ],
   },
@@ -57,4 +60,4 @@ export const footerColumns = [
   },
 ] as const;
 
-export const copyrightText = "© 2026 Sensoria Terapia — Anna Parakiewicz";
+export const copyrightText = "© 2026 SENSORIA TERAPIA Anna Parakiewicz";

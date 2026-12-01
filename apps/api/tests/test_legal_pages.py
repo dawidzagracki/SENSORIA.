@@ -28,7 +28,9 @@ def test_blocks_match_the_editor_schema_and_flag_unknown_facts() -> None:
             ChapterBlock.model_validate(block)
         assert page["title"] and page["summary"], slug
     text = str(legal_pages.PAGES["regulamin"]["blocks"])
-    assert "[UZUPEŁNIJ" in text  # tax id and e-mail are never invented
+    assert "[UZUPEŁNIJ" not in text  # every fact is now filled in
+    assert "8451692518" in text and "sensoriaolsztyn@gmail.com" in text
+    assert "ec.europa.eu/consumers/odr" not in text  # the EU ODR platform was shut down
     for needed in ("14 dni", "odstąpienia", "Stripe", "InPost", "najniższą cenę z 30 dni"):
         assert needed in text or needed in str(legal_pages.PAGES)
 

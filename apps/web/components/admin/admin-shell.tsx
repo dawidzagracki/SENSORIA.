@@ -26,6 +26,7 @@ const NAV: Array<{ href: string; label: string; owner?: boolean }> = [
   { href: "/admin/ustawienia", label: "Ustawienia", owner: true },
   { href: "/admin/integracje", label: "Integracje", owner: true },
   { href: "/admin/dziennik", label: "Dziennik", owner: true },
+  { href: "/admin/bezpieczenstwo", label: "Bezpieczeństwo" },
 ];
 
 export function AdminShell({
@@ -51,6 +52,14 @@ export function AdminShell({
       });
   }, []);
 
+  // The API refuses everything else until a required second factor is enrolled.
+  const mustEnrol =
+    Boolean(admin?.mfa?.required && !admin.mfa.enabled) &&
+    pathname !== "/admin/bezpieczenstwo";
+  useEffect(() => {
+    if (mustEnrol) window.location.assign("/admin/bezpieczenstwo");
+  }, [mustEnrol]);
+
   async function logout() {
     try {
       await adminJson("/auth/logout", { method: "POST" });
@@ -66,7 +75,7 @@ export function AdminShell({
         <p role="alert">{error}</p>
       </main>
     );
-  if (!admin)
+  if (!admin || mustEnrol)
     return (
       <main id="main-content" className="p-8">
         <p role="status" aria-busy="true">

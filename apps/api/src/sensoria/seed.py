@@ -58,6 +58,28 @@ DEFAULT_SETTINGS: tuple[SettingSeed, ...] = (
         description="Adres śledzenia przesyłek InPost (publiczna strona przewoźnika).",
     ),
     SettingSeed(
+        key="company.seller.v1",
+        value={
+            "name": "SENSORIA TERAPIA ANNA PARAKIEWICZ",
+            "street": "ul. Biskupa Tomasza Wilczyńskiego 2 lok. 11",
+            "postal_code": "10-686",
+            "city": "Olsztyn",
+            "nip": "8451692518",
+            "vat_exempt_note": None,
+        },
+        description="Dane sprzedawcy na paragonach i fakturach (z CEIDG).",
+    ),
+    SettingSeed(
+        key="vouchers.public.v1",
+        value={
+            "contact_email": "sensoriaolsztyn@gmail.com",
+            "contact_phone": None,
+            "booking_url": None,
+            "booking_instructions": None,
+        },
+        description="Publiczne dane kontaktowe sklepu.",
+    ),
+    SettingSeed(
         key=HOMEPAGE_SETTING_KEY,
         value=DEFAULT_HOMEPAGE_CONTENT.model_dump(mode="json"),
         description="Redakcyjne treści publicznej strony głównej; bez sekretów.",

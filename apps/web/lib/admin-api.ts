@@ -5,6 +5,13 @@ export type AdminIdentity = {
   email: string;
   display_name: string;
   role: "owner" | "staff";
+  mfa?: AdminMfaState;
+};
+
+export type AdminMfaState = {
+  enabled: boolean;
+  required: boolean;
+  recovery_codes_left: number;
 };
 
 let csrfToken: string | null = null;
@@ -12,12 +19,14 @@ let identity: AdminIdentity | null = null;
 
 /** Loads the identity and a freshly rotated CSRF token; call once per page load. */
 export async function loadAdminSession(): Promise<AdminIdentity> {
-  const data = await apiJson<{ admin: AdminIdentity; csrf_token: string }>(
-    "/admin/auth/session",
-  );
+  const data = await apiJson<{
+    admin: AdminIdentity;
+    csrf_token: string;
+    mfa?: AdminMfaState;
+  }>("/admin/auth/session");
   csrfToken = data.csrf_token;
-  identity = data.admin;
-  return data.admin;
+  identity = { ...data.admin, mfa: data.mfa };
+  return identity;
 }
 
 export function currentAdmin(): AdminIdentity | null {
