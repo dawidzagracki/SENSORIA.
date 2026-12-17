@@ -1,6 +1,5 @@
 import Image from "next/image";
 import {
-  Badge,
   Breadcrumbs,
   type BreadcrumbItem,
   type ProductType,
@@ -48,8 +47,8 @@ export function ProductCover({
 }) {
   const image = product.images[0];
   return (
-    <figure className="rounded-card bg-surface-muted p-4 shadow-subtle md:p-6">
-      <div className="relative mx-auto aspect-ebook-cover w-full max-w-content overflow-hidden rounded-card bg-surface shadow-overlay">
+    <figure>
+      <div className="relative mx-auto aspect-ebook-cover w-full max-w-content overflow-hidden rounded-card border border-border bg-surface-muted">
         {image ? (
           <Image
             alt={image.alt}
@@ -65,9 +64,7 @@ export function ProductCover({
             Okładka nie została udostępniona.
           </div>
         )}
-        <div className="absolute left-3 top-3">
-          <Badge label={label} />
-        </div>
+        <span className="sr-only">{label}</span>
       </div>
     </figure>
   );
@@ -84,10 +81,9 @@ export function ProductHeading({
     product.categories[0]?.parent_name ?? product.categories[0]?.name;
   return (
     <header className="min-w-0 space-y-4">
-      {taxonomyLabel ? (
-        <p className="uppercase-label text-accent-action">{taxonomyLabel}</p>
-      ) : null}
-      <Badge label={label} />
+      <p className="uppercase-label text-accent-action">
+        {taxonomyLabel ?? label}
+      </p>
       <h1 className="break-words font-display text-title font-extrabold tracking-tight text-ink">
         {product.name}
       </h1>

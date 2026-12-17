@@ -61,32 +61,6 @@ export function AudiobookProductView({
           className="min-w-0 space-y-5 lg:sticky lg:top-24 lg:self-start"
         >
           <ProductHeading product={product} label="AUDIOBOOK" />
-          <dl className="grid grid-cols-1 gap-3 text-body-small text-ink-muted sm:grid-cols-2">
-            {audiobook.duration_seconds !== null ? (
-              <div className="rounded-card border border-border p-3">
-                <dt className="text-caption">Czas trwania</dt>
-                <dd className="font-bold text-ink">
-                  {formatDurationPolish(audiobook.duration_seconds)}
-                </dd>
-              </div>
-            ) : null}
-            {audiobook.narrator ? (
-              <div className="rounded-card border border-border p-3">
-                <dt className="text-caption">Czyta</dt>
-                <dd className="break-words font-bold text-ink">
-                  {audiobook.narrator}
-                </dd>
-              </div>
-            ) : null}
-            {audiobook.file_format ? (
-              <div className="rounded-card border border-border p-3">
-                <dt className="text-caption">Format pliku</dt>
-                <dd className="font-bold text-ink">{audiobook.file_format}</dd>
-              </div>
-            ) : null}
-          </dl>
-          <DigitalConsentNotice />
-          <TrustList items={audioTrust} />
           <ProductPurchaseActions
             available={product.is_available}
             compareAtPrice={product.compare_at_price}
@@ -99,6 +73,32 @@ export function AudiobookProductView({
             primaryLabel="Kup i pobierz teraz"
             vatRate={product.vat_rate}
           />
+          <dl className="grid grid-cols-2 gap-4 border-y border-border py-4 text-body-small text-ink-muted sm:grid-cols-3">
+            {audiobook.duration_seconds !== null ? (
+              <div className="min-w-0">
+                <dt className="text-caption">Czas trwania</dt>
+                <dd className="font-bold text-ink">
+                  {formatDurationPolish(audiobook.duration_seconds)}
+                </dd>
+              </div>
+            ) : null}
+            {audiobook.narrator ? (
+              <div className="min-w-0">
+                <dt className="text-caption">Czyta</dt>
+                <dd className="break-words font-bold text-ink">
+                  {audiobook.narrator}
+                </dd>
+              </div>
+            ) : null}
+            {audiobook.file_format ? (
+              <div className="min-w-0">
+                <dt className="text-caption">Format pliku</dt>
+                <dd className="font-bold text-ink">{audiobook.file_format}</dd>
+              </div>
+            ) : null}
+          </dl>
+          <DigitalConsentNotice />
+          <TrustList items={audioTrust} />
         </section>
       </article>
       <section

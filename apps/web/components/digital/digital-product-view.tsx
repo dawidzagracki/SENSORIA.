@@ -93,7 +93,6 @@ export function DigitalProductView({ product }: Props) {
               Wydanie {digital.edition}
             </p>
           ) : null}
-          <DigitalConsentNotice />
           <section aria-label="Dane oferty" className="space-y-4">
             {isDiscounted &&
             product.compare_at_price !== null &&
@@ -118,6 +117,7 @@ export function DigitalProductView({ product }: Props) {
               vatRate={product.vat_rate}
             />
           </section>
+          <DigitalConsentNotice />
           <TrustList items={digitalTrust} />
         </section>
       </article>

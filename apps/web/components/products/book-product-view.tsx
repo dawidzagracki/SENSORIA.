@@ -81,6 +81,25 @@ export function BookProductView({
               {availability.message}
             </p>
           ) : null}
+          <ProductPurchaseActions
+            available={canBuy}
+            compareAtPrice={product.compare_at_price}
+            lowestPriceBeforeDiscount={
+              product.lowest_price_before_discount ?? null
+            }
+            disabledReason={
+              book.available_quantity === 0
+                ? "Nie można teraz kupić tej książki, ponieważ nie ma jej na stanie."
+                : !canBuy
+                  ? "Zakup jest obecnie niedostępny."
+                  : undefined
+            }
+            mobileLabel="Kup książkę"
+            price={product.price}
+            productId={product.id}
+            primaryLabel="Kup książkę"
+            vatRate={product.vat_rate}
+          />
           <section
             aria-label="Dostawa książki"
             className="space-y-2 border-y border-border py-4 text-body-small text-ink-muted"
@@ -108,25 +127,6 @@ export function BookProductView({
             </a>
             .
           </p>
-          <ProductPurchaseActions
-            available={canBuy}
-            compareAtPrice={product.compare_at_price}
-            lowestPriceBeforeDiscount={
-              product.lowest_price_before_discount ?? null
-            }
-            disabledReason={
-              book.available_quantity === 0
-                ? "Nie można teraz kupić tej książki, ponieważ nie ma jej na stanie."
-                : !canBuy
-                  ? "Zakup jest obecnie niedostępny."
-                  : undefined
-            }
-            mobileLabel="Kup książkę"
-            price={product.price}
-            productId={product.id}
-            primaryLabel="Kup książkę"
-            vatRate={product.vat_rate}
-          />
         </section>
       </article>
       {product.audience_tags.length > 0 ? (

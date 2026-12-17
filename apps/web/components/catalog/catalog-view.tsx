@@ -21,6 +21,7 @@ import type {
   CatalogListItem,
   CatalogListResponse,
 } from "@/types/catalog-list";
+import { monthsLabel } from "@/lib/homepage-products";
 import type { SearchPresentationSettings } from "@/types/search-presentation";
 
 const sortOptions = [
@@ -71,10 +72,11 @@ function metric(product: CatalogListItem): string {
     const minutes = Math.floor(product.audiobook.duration_seconds / 60);
     const hours = Math.floor(minutes / 60);
     const remainingMinutes = minutes % 60;
-    return hours ? `${hours} godz. ${remainingMinutes} min` : `${minutes} min`;
+    if (hours) return `${hours} godz. ${remainingMinutes} min`;
+    return minutes ? `${minutes} min` : "poniżej 1 min";
   }
   if (product.voucher)
-    return `Ważny ${product.voucher.validity_months} ${product.voucher.validity_months === 1 ? "miesiąc" : "miesięcy"}`;
+    return `Ważny ${product.voucher.validity_months} ${monthsLabel(product.voucher.validity_months)}`;
   if (product.book?.isbn) return `ISBN ${product.book.isbn}`;
   return product.kind === "BOOK"
     ? "Książka papierowa"
@@ -107,22 +109,34 @@ function SkeletonCards() {
   );
 }
 
+const focusRing =
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action focus-visible:ring-offset-2 focus-visible:ring-offset-surface";
+
 function FilterGroup({
   title,
+  layout = "list",
   children,
 }: {
   title: string;
+  layout?: "list" | "inline";
   children: React.ReactNode;
 }) {
   return (
     <fieldset>
-      <legend className="uppercase-label mb-3 text-ink-muted">{title}</legend>
-      <div className="flex flex-wrap gap-2">{children}</div>
+      <legend className="uppercase-label mb-2 text-ink-muted">{title}</legend>
+      <div
+        className={
+          layout === "list" ? "flex flex-col" : "flex flex-wrap gap-2 pt-1"
+        }
+      >
+        {children}
+      </div>
     </fieldset>
   );
 }
 
-function Chip({
+/** Single-choice row (categories): the chosen row is filled, the count sits on the right. */
+function OptionRow({
   label,
   count,
   pressed,
@@ -136,22 +150,102 @@ function Chip({
   return (
     <button
       aria-pressed={pressed}
-      className={`inline-flex min-h-touch items-center gap-2 rounded-pill border px-4 py-2 font-interface text-caption font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action focus-visible:ring-offset-2 focus-visible:ring-offset-surface ${
+      className={`flex min-h-touch w-full items-center justify-between gap-3 rounded-control px-3 text-left font-interface text-body-small transition-colors ${focusRing} ${
         pressed
-          ? "border-accent-action bg-accent-action text-surface"
-          : "border-border bg-surface text-ink hover:border-accent hover:bg-surface-muted"
+          ? "bg-ink font-semibold text-surface"
+          : "text-ink hover:bg-surface-muted"
       }`}
       onClick={onClick}
       type="button"
     >
-      <span>{label}</span>
+      <span className="min-w-0">{label}</span>
       {count ? (
         <span
-          className={`rounded-pill px-2 text-label ${pressed ? "bg-surface text-accent-action" : "bg-surface-muted text-ink-muted"}`}
+          className={`shrink-0 text-label tabular-nums ${pressed ? "text-surface" : "text-ink-muted"}`}
         >
           {count}
         </span>
       ) : null}
+    </button>
+  );
+}
+
+/** Toggle row with a check box: pressing the active option again clears the filter. */
+function CheckRow({
+  label,
+  count,
+  pressed,
+  onClick,
+}: {
+  label: string;
+  count?: string;
+  pressed: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      aria-pressed={pressed}
+      className={`group flex min-h-touch w-full items-center gap-3 rounded-control px-3 text-left font-interface text-body-small text-ink transition-colors hover:bg-surface-muted ${focusRing}`}
+      onClick={onClick}
+      type="button"
+    >
+      <span
+        aria-hidden="true"
+        className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+          pressed
+            ? "border-accent-action bg-accent-action text-surface"
+            : "border-ink-muted bg-surface group-hover:border-accent-action"
+        }`}
+      >
+        {pressed ? (
+          <svg className="h-3.5 w-3.5" fill="none" viewBox="0 0 16 16">
+            <path
+              d="M3.5 8.5l3 3 6-7"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+            />
+          </svg>
+        ) : null}
+      </span>
+      <span className={`min-w-0 flex-1 ${pressed ? "font-semibold" : ""}`}>
+        {label}
+      </span>
+      {count ? (
+        <span className="shrink-0 text-label tabular-nums text-ink-muted">
+          {count}
+        </span>
+      ) : null}
+    </button>
+  );
+}
+
+/** Compact toggle pill used for price bands. */
+function PillToggle({
+  label,
+  pressed,
+  disabled,
+  onClick,
+}: {
+  label: string;
+  pressed: boolean;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      aria-pressed={pressed}
+      className={`inline-flex min-h-touch items-center rounded-pill border px-4 font-interface text-caption font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${focusRing} ${
+        pressed
+          ? "border-ink bg-ink text-surface"
+          : "border-border bg-surface text-ink hover:border-accent-action"
+      }`}
+      disabled={disabled}
+      onClick={onClick}
+      type="button"
+    >
+      {label}
     </button>
   );
 }
@@ -215,18 +309,17 @@ export function CatalogView({
     const priceChecked = (band: (typeof catalogPriceBands)[number]) =>
       params.get("price_min") === band.min &&
       params.get("price_max") === band.max;
-    const noPrice = !params.has("price_min") && !params.has("price_max");
     return (
-      <div className="space-y-7">
+      <div className="space-y-6">
         <FilterGroup title="Kategorie">
-          <Chip
+          <OptionRow
             count={countLabel(allCategoriesTotal)}
             label="Wszystkie"
             onClick={() => navigate({ category: null })}
             pressed={!params.has("category")}
           />
           {data.facets.categories.map((option) => (
-            <Chip
+            <OptionRow
               count={countLabel(option.count)}
               key={option.value}
               label={categoryLabel(option.label)}
@@ -237,63 +330,61 @@ export function CatalogView({
         </FilterGroup>
         {data.facets.audiences.length ? (
           <FilterGroup title="Dla kogo">
-            <Chip
-              label="Wszyscy"
-              onClick={() => navigate({ audience: null })}
-              pressed={!params.has("audience")}
-            />
-            {data.facets.audiences.map((option) => (
-              <Chip
-                count={option.count.toLocaleString("pl-PL")}
-                key={option.value}
-                label={option.label}
-                onClick={() => navigate({ audience: option.value })}
-                pressed={params.get("audience") === option.value}
-              />
-            ))}
+            {data.facets.audiences.map((option) => {
+              const pressed = params.get("audience") === option.value;
+              return (
+                <CheckRow
+                  count={countLabel(option.count)}
+                  key={option.value}
+                  label={option.label}
+                  onClick={() =>
+                    navigate({ audience: pressed ? null : option.value })
+                  }
+                  pressed={pressed}
+                />
+              );
+            })}
           </FilterGroup>
         ) : null}
-        <FilterGroup title="Cena">
-          <Chip
-            label="Każda cena"
-            onClick={() => navigate({ price_min: null, price_max: null })}
-            pressed={noPrice}
-          />
+        <FilterGroup layout="inline" title="Cena">
           {catalogPriceBands.map((band) => {
-            const option = data.facets.prices.find(
-              (item) => item.value === band.value,
-            );
+            const count =
+              data.facets.prices.find((item) => item.value === band.value)
+                ?.count ?? 0;
+            const pressed = priceChecked(band);
             return (
-              <Chip
-                count={(option?.count ?? 0).toLocaleString("pl-PL")}
+              <PillToggle
+                disabled={!pressed && count === 0}
                 key={band.value}
                 label={band.label}
-                onClick={() => choosePrice(band.value)}
-                pressed={priceChecked(band)}
+                onClick={() => choosePrice(pressed ? "" : band.value)}
+                pressed={pressed}
               />
             );
           })}
         </FilterGroup>
-        <FilterGroup title="Dostawa">
-          <Chip
-            label="Każdy sposób"
-            onClick={() => navigate({ delivery: null })}
-            pressed={!params.has("delivery")}
-          />
-          {data.facets.deliveries.map((option) => (
-            <Chip
-              count={option.count.toLocaleString("pl-PL")}
-              key={option.value}
-              label={
-                option.value === "digital"
-                  ? "Od razu na mailu"
-                  : "Paczkomat InPost"
-              }
-              onClick={() => navigate({ delivery: option.value })}
-              pressed={params.get("delivery") === option.value}
-            />
-          ))}
-        </FilterGroup>
+        {data.facets.deliveries.length ? (
+          <FilterGroup title="Dostawa">
+            {data.facets.deliveries.map((option) => {
+              const pressed = params.get("delivery") === option.value;
+              return (
+                <CheckRow
+                  count={countLabel(option.count)}
+                  key={option.value}
+                  label={
+                    option.value === "digital"
+                      ? "Od razu na mailu"
+                      : "Paczkomat InPost"
+                  }
+                  onClick={() =>
+                    navigate({ delivery: pressed ? null : option.value })
+                  }
+                  pressed={pressed}
+                />
+              );
+            })}
+          </FilterGroup>
+        ) : null}
         {activeFilters > 0 ? (
           <Button
             className="w-full"
@@ -411,7 +502,7 @@ export function CatalogView({
 
           <div className="grid gap-8 lg:grid-cols-[280px_1fr]">
             <aside aria-label="Filtry katalogu" className="hidden lg:block">
-              <div className="sticky top-24 rounded-card border border-border bg-surface p-6 shadow-subtle">
+              <div className="sticky top-24 pb-8">
                 {loadError ? null : renderFilters("desktop")}
               </div>
             </aside>
@@ -514,25 +605,29 @@ export function CatalogView({
                   </label>
                   <div
                     aria-label="Widok produktów"
-                    className="hidden items-center gap-2 md:flex"
+                    className="hidden items-center rounded-pill border border-border p-1 md:flex"
                     role="group"
                   >
-                    <Button
-                      aria-pressed={!listView}
-                      onClick={() => setListView(false)}
-                      size="sm"
-                      variant={listView ? "secondary" : "primary"}
-                    >
-                      Siatka
-                    </Button>
-                    <Button
-                      aria-pressed={listView}
-                      onClick={() => setListView(true)}
-                      size="sm"
-                      variant={listView ? "primary" : "secondary"}
-                    >
-                      Lista
-                    </Button>
+                    {(
+                      [
+                        [false, "Siatka"],
+                        [true, "Lista"],
+                      ] as const
+                    ).map(([value, label]) => (
+                      <button
+                        aria-pressed={listView === value}
+                        className={`min-h-control-md rounded-pill px-4 font-interface text-caption font-semibold transition-colors ${focusRing} ${
+                          listView === value
+                            ? "bg-ink text-surface"
+                            : "text-ink-muted hover:text-ink"
+                        }`}
+                        key={label}
+                        onClick={() => setListView(value)}
+                        type="button"
+                      >
+                        {label}
+                      </button>
+                    ))}
                   </div>
                 </div>
               </div>

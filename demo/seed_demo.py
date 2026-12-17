@@ -133,6 +133,16 @@ def make_audio(tmp: str) -> list[tuple[str, str, float]]:
         ("Dźwięk", "Hałas dla jednych jest tłem, dla innych burzą. Naucz się rozpoznawać, kiedy dziecku jest za głośno, i stwórz mu bezpieczny kącik ciszy."),
     ]
     out = []
+    # Hosts without macOS `say` (e.g. a Linux server) can pass pre-recorded c0.mp3…c2.mp3
+    # plus durations.txt (one number of seconds per line) in DEMO_AUDIO_DIR.
+    prepared = os.environ.get("DEMO_AUDIO_DIR")
+    if prepared:
+        with open(os.path.join(prepared, "durations.txt")) as handle:
+            durations = [float(line) for line in handle if line.strip()]
+        return [
+            (title, os.path.join(prepared, f"c{index}.mp3"), durations[index])
+            for index, (title, _text) in enumerate(texts)
+        ]
     for index, (title, text) in enumerate(texts):
         aiff, mp3 = os.path.join(tmp, f"c{index}.aiff"), os.path.join(tmp, f"c{index}.mp3")
         subprocess.run(["say", "-v", "Zosia", "-o", aiff, text], check=True)

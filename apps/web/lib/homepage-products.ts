@@ -58,18 +58,29 @@ export function productTypeLabel(
 export function productMetric(product: CatalogListItem): string {
   if (product.voucher) {
     const months = product.voucher.validity_months;
-    const monthLabel = months === 1 ? "miesiąc" : "miesięcy";
+    const monthLabel = monthsLabel(months);
     return `Ważny ${months} ${monthLabel}`;
   }
   if (product.audiobook?.duration_seconds) {
     const minutes = Math.floor(product.audiobook.duration_seconds / 60);
     const hours = Math.floor(minutes / 60);
     const rest = minutes % 60;
-    return hours ? `${hours} godz. ${rest} min` : `${minutes} min`;
+    if (hours) return `${hours} godz. ${rest} min`;
+    return minutes ? `${minutes} min` : "poniżej 1 min";
   }
   if (product.digital?.page_count) {
     return `${product.digital.file_format.toUpperCase()} · ${product.digital.page_count} stron`;
   }
   if (product.book?.isbn) return `ISBN ${product.book.isbn}`;
   return product.short_description ?? "Materiał Sensoria";
+}
+
+/** Polish plural for months: 1 miesiąc, 2–4 miesiące, 5+ miesięcy (12–14 miesięcy). */
+export function monthsLabel(months: number): string {
+  if (months === 1) return "miesiąc";
+  const lastTwo = months % 100;
+  const last = months % 10;
+  if (last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14))
+    return "miesiące";
+  return "miesięcy";
 }

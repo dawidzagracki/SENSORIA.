@@ -24,10 +24,6 @@ test("strona główna SSR pobiera treści i produkty, bez przepełnienia na brea
   await expect(
     page.getByRole("link", { name: /KURS PDF: Produkt testowy 4/ }),
   ).toBeVisible();
-  await expect(page.getByText("PRZEWIŃ, ŻEBY ZOBACZYĆ SKLEP")).toHaveAttribute(
-    "aria-hidden",
-    "true",
-  );
 
   for (const width of [360, 768, 1280]) {
     await page.setViewportSize({ width, height: 900 });

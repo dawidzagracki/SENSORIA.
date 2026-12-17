@@ -1,6 +1,5 @@
 "use client";
 
-import { Button } from "../ui/button";
 import { OPEN_EVENT } from "../cookies/cookie-consent";
 
 /** Footer entry point that reopens the cookie settings dialog. */
@@ -12,16 +11,15 @@ export function CookiePreferencesAction({
   demoEnabled?: boolean;
 }) {
   return (
-    <Button
-      className="!min-h-touch !justify-start !px-0"
+    <button
+      className="inline-flex min-h-touch items-center rounded-card text-left text-body-small text-ink-muted underline-offset-4 hover:text-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action"
       onClick={() => {
         if (onOpenPreferences) onOpenPreferences();
         else window.dispatchEvent(new Event(OPEN_EVENT));
       }}
-      size="sm"
-      variant="text"
+      type="button"
     >
       Ustawienia cookies
-    </Button>
+    </button>
   );
 }

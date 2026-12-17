@@ -138,22 +138,17 @@ function HeroProductCard({
   slot: "voucher" | "audiobook" | "course";
   priority?: boolean;
 }) {
-  const position = {
-    voucher: "lg:absolute lg:left-0 lg:top-16 lg:z-20 lg:w-[50%] lg:-rotate-3",
-    audiobook: "lg:absolute lg:right-0 lg:top-0 lg:z-10 lg:w-[40%] lg:rotate-3",
-    course:
-      "lg:absolute lg:bottom-0 lg:right-[10%] lg:z-30 lg:w-[40%] lg:-rotate-2",
-  }[slot];
+  const tall = slot === "voucher";
   const type = productTypeLabel(product);
 
   return (
     <Link
       aria-label={`${type}: ${product.name}, ${formatMoney(product.price)}`}
-      className={`group w-[72%] shrink-0 snap-center rounded-card border border-border bg-surface p-3 shadow-subtle transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action focus-visible:ring-offset-2 focus-visible:ring-offset-surface sm:w-[44%] sm:p-4 md:w-[31%] lg:w-auto ${position}`}
+      className={`group flex w-[72%] shrink-0 snap-center flex-col overflow-hidden rounded-card border border-border bg-surface transition-colors hover:border-accent-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action focus-visible:ring-offset-2 focus-visible:ring-offset-surface sm:w-[44%] md:w-[31%] lg:w-auto ${tall ? "lg:row-span-2" : ""}`}
       href={`/sklep/${encodeURIComponent(product.slug)}`}
     >
       <div
-        className={`relative ${product.kind === "VOUCHER" ? "aspect-ticket-preview" : "aspect-product-image"} overflow-hidden rounded-card bg-surface-muted`}
+        className={`relative aspect-product-image overflow-hidden bg-surface-muted lg:aspect-auto lg:min-h-0 lg:flex-1`}
       >
         {product.image ? (
           <Image
@@ -172,7 +167,7 @@ function HeroProductCard({
           <Badge label={type} />
         </div>
       </div>
-      <div className="min-w-0 space-y-2 p-1 pt-3">
+      <div className="min-w-0 space-y-1 p-4">
         <h2 className="line-clamp-2 font-display text-body-small font-extrabold text-ink">
           {product.name}
         </h2>
@@ -193,100 +188,69 @@ function HeroProductCard({
 const featuredCategories = [
   {
     slot: "voucher",
-    label: "VOUCHER NA WIZYTĘ",
-    title: "Wybierz wizytę dla siebie",
+    label: "Vouchery na wizyty",
+    title: "Konsultacje, diagnoza i terapia w gabinecie",
     href: "/sklep?kind=VOUCHER",
-    detail: "Sprawdź dostępne vouchery",
+    icon: "M4 7h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4z M14 7v12",
   },
   {
     slot: "audiobook",
-    label: "AUDIOBOOKI",
-    title: "Posłuchaj materiałów Sensoria",
+    label: "Audiobooki",
+    title: "Słuchaj w przeglądarce, od razu po zakupie",
     href: "/sklep?kind=AUDIOBOOK",
-    detail: "Przejdź do audiobooków",
+    icon: "M4 14v-2a8 8 0 0 1 16 0v2 M4 14h3v6H4z M17 14h3v6h-3z",
   },
   {
     slot: "course",
-    label: "KURSY PDF",
-    title: "Materiały do pracy w domu",
-    href: "/sklep?category=kursy-pdf",
-    detail: "Zobacz kursy PDF",
+    label: "Kursy i e-booki PDF",
+    title: "Ćwiczenia do pracy z dzieckiem w domu",
+    href: "/sklep?kind=DIGITAL",
+    icon: "M7 3h7l5 5v13H7z M14 3v5h5 M10 13h6 M10 17h6",
   },
 ] as const;
 
-function HeroCategoryCard({
+/** Plain section link shown when there are no products to feature. */
+function HeroCategoryLink({
   category,
 }: {
   category: (typeof featuredCategories)[number];
 }) {
-  const artwork =
-    category.slot === "voucher" ? (
-      <div className="mx-auto flex h-24 w-4/5 items-center justify-between gap-3 rounded-card border border-border bg-surface-muted p-3 sm:h-28 sm:p-4">
-        <div className="min-w-0">
-          <span className="uppercase-label text-accent-action">WZÓR</span>
-          <span className="mt-2 block font-interface text-label font-bold text-ink sm:text-caption">
-            Voucher na wizytę
-          </span>
-        </div>
+  return (
+    <li>
+      <Link
+        className="group flex min-h-touch items-center gap-4 rounded-card border border-border bg-surface p-4 transition-colors hover:border-accent-action focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action focus-visible:ring-offset-2 focus-visible:ring-offset-surface sm:p-5"
+        href={category.href}
+      >
         <span
           aria-hidden="true"
-          className="grid h-12 w-12 shrink-0 grid-cols-4 gap-0.5 rounded-md bg-surface p-1 sm:h-14 sm:w-14"
+          className="flex h-12 w-12 shrink-0 items-center justify-center rounded-control bg-surface-muted text-accent-action"
         >
-          {Array.from({ length: 16 }, (_, index) => (
-            <span
-              className={index % 3 === 0 ? "bg-accent-action" : "bg-ink"}
-              key={index}
+          <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24">
+            <path
+              d={category.icon}
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.7"
             />
-          ))}
+          </svg>
         </span>
-      </div>
-    ) : category.slot === "audiobook" ? (
-      <div className="flex h-16 items-center justify-center gap-1 rounded-card bg-surface-muted p-4 text-accent-action sm:h-20 sm:gap-2">
-        {["h-6", "h-10", "h-14", "h-8", "h-16", "h-10", "h-6"].map(
-          (height, index) => (
-            <span
-              aria-hidden="true"
-              className={`w-1.5 rounded-pill bg-current sm:w-2 ${height}`}
-              key={`${height}-${index}`}
-            />
-          ),
-        )}
-      </div>
-    ) : (
-      <div className="flex h-24 items-center justify-center rounded-card bg-surface-muted p-4">
-        <div className="w-4/5 space-y-2 rounded-card border border-border bg-surface p-4">
-          <span className="block h-2 rounded-pill bg-accent" />
-          <span className="block h-2 w-3/4 rounded-pill bg-accent" />
-          <span className="block h-2 w-5/6 rounded-pill bg-accent" />
-          <span className="block h-2 w-2/3 rounded-pill bg-accent" />
-        </div>
-      </div>
-    );
-
-  const position = {
-    voucher: "lg:absolute lg:left-0 lg:top-16 lg:z-20 lg:w-[50%] lg:-rotate-3",
-    audiobook: "lg:absolute lg:right-0 lg:top-0 lg:z-10 lg:w-[40%] lg:rotate-3",
-    course:
-      "lg:absolute lg:bottom-0 lg:right-[10%] lg:z-30 lg:w-[40%] lg:-rotate-2",
-  }[category.slot];
-
-  return (
-    <Link
-      aria-label={`${category.label}: ${category.title}`}
-      className={`group w-[72%] shrink-0 snap-center rounded-card border border-border bg-surface p-3 shadow-subtle transition-transform hover:-translate-y-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action focus-visible:ring-offset-2 focus-visible:ring-offset-surface sm:w-[44%] sm:p-4 lg:w-auto ${position}`}
-      href={category.href}
-    >
-      <span className="uppercase-label text-accent-action">
-        {category.label}
-      </span>
-      <span className="mt-2 block line-clamp-2 font-interface text-label font-bold text-ink sm:text-caption">
-        {category.title}
-      </span>
-      <span className="mt-3 block">{artwork}</span>
-      <span className="mt-3 block font-interface text-label font-bold text-ink-muted underline decoration-accent-action underline-offset-4">
-        {category.detail}
-      </span>
-    </Link>
+        <span className="min-w-0 flex-1">
+          <span className="block font-display text-body font-extrabold text-ink">
+            {category.label}
+          </span>
+          <span className="mt-1 block text-body-small text-ink-muted">
+            {category.title}
+          </span>
+        </span>
+        <span
+          aria-hidden="true"
+          className="shrink-0 text-subtitle text-accent-action transition-transform group-hover:translate-x-1"
+        >
+          →
+        </span>
+      </Link>
+    </li>
   );
 }
 
@@ -300,6 +264,10 @@ export function Homepage({
   const voucherHref = featured.voucher
     ? `/sklep/${encodeURIComponent(featured.voucher.slug)}`
     : "/sklep?kind=VOUCHER";
+  // The tilted collage needs three real products; otherwise list the shop sections.
+  const showCollage = Boolean(
+    featured.voucher && featured.audiobook && featured.course,
+  );
 
   return (
     <main className="page-shell min-h-screen" id="main-content" tabIndex={-1}>
@@ -341,64 +309,60 @@ export function Homepage({
           </div>
           <ul
             aria-label="Obietnice sklepu"
-            className="mt-6 flex flex-wrap gap-3 lg:mt-8"
+            className="mt-8 grid max-w-content grid-cols-1 gap-x-8 gap-y-3 border-t border-border pt-6 sm:grid-cols-2 lg:mt-10"
           >
             {content.benefits.map((benefit) => (
               <li
-                className="flex min-h-touch items-center gap-3 rounded-pill border border-border bg-surface-muted px-4 py-2 font-interface text-caption font-semibold text-ink"
+                className="flex items-center gap-3 text-body-small text-ink"
                 key={benefit.icon}
               >
-                <span className="text-accent-action">
+                <span className="shrink-0 text-accent-action">
                   <BenefitIcon name={benefit.icon} />
                 </span>
                 <span>{benefit.text}</span>
               </li>
             ))}
           </ul>
-          <p
-            aria-hidden="true"
-            className="mt-8 flex items-center gap-3 font-interface text-caption font-bold tracking-caps text-ink-muted"
-          >
-            <span className="h-px w-12 bg-accent" /> PRZEWIŃ, ŻEBY ZOBACZYĆ
-            SKLEP
-          </p>
         </div>
 
         <div
           aria-label="Polecane rodzaje materiałów"
-          className="relative min-w-0 lg:h-[34rem]"
+          className={`relative min-w-0 ${showCollage ? "lg:h-[34rem]" : ""}`}
           role="group"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 hidden items-center justify-center overflow-hidden lg:flex"
-          >
-            <div className="aspect-square h-full rounded-pill border border-accent/40" />
-            <div className="absolute aspect-square h-5/6 rounded-pill border border-dashed border-accent/40" />
-            <div className="absolute aspect-square h-2/3 rounded-pill bg-surface-muted" />
-          </div>
           {catalogUnavailable ? (
             <Alert title="Nie można pobrać produktów" variant="error">
               Spróbuj ponownie później. Linki i ceny nie są zastępowane
               przykładowymi danymi.
             </Alert>
+          ) : showCollage ? (
+            <>
+              <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 lg:mx-0 lg:grid lg:h-full lg:grid-cols-2 lg:grid-rows-2 lg:overflow-visible lg:px-0 lg:pb-0">
+                {featuredCategories.map((category) => {
+                  const product = featured[category.slot];
+                  return product ? (
+                    <HeroProductCard
+                      key={category.slot}
+                      product={product}
+                      priority={
+                        category.slot === "voucher" && Boolean(product.image)
+                      }
+                      slot={category.slot}
+                    />
+                  ) : null;
+                })}
+              </div>
+            </>
           ) : (
-            <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-4 lg:mx-0 lg:block lg:h-full lg:overflow-visible lg:px-0 lg:pb-0">
-              {featuredCategories.map((category) => {
-                const product = featured[category.slot];
-                return product ? (
-                  <HeroProductCard
-                    key={category.slot}
-                    product={product}
-                    priority={
-                      category.slot === "voucher" && Boolean(product.image)
-                    }
-                    slot={category.slot}
-                  />
-                ) : (
-                  <HeroCategoryCard category={category} key={category.slot} />
-                );
-              })}
+            <div className="rounded-card bg-surface-muted p-4 sm:p-6 lg:p-8">
+              <p className="uppercase-label mb-4 text-ink-muted">
+                Co znajdziesz w sklepie
+              </p>
+              <ul className="space-y-3">
+                {featuredCategories.map((category) => (
+                  <HeroCategoryLink category={category} key={category.slot} />
+                ))}
+              </ul>
             </div>
           )}
         </div>

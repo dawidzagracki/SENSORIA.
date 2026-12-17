@@ -44,7 +44,7 @@ Uzupełnij **wyłącznie na serwerze** (plik `.env` nie trafia do gita):
 
 | Zmienna | Wartość |
 |---|---|
-| `DOMAIN` | np. `sensoria.shop.pl` |
+| `DOMAIN` | np. `sensoria.shop.pl` — Caddy pobiera certyfikat Let’s Encrypt dla domeny i `www.` (rekordy A obu muszą wskazywać serwer); `www.` przekierowuje na domenę główną. Przed uruchomieniem domeny można wpisać adres IP serwera (certyfikat tymczasowy, ostrzeżenie w przeglądarce). |
 | `SITE_URL` | `https://sensoria.shop.pl` (bez ukośnika na końcu) |
 | `NEXT_PUBLIC_API_URL` | `https://sensoria.shop.pl/api` |
 | `POSTGRES_PASSWORD` | losowe hasło: `openssl rand -base64 32` |
