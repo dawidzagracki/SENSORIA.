@@ -13,7 +13,7 @@ export function CartLink() {
     <Link
       aria-label={accessibleName}
       aria-current={pathname === "/koszyk" ? "page" : undefined}
-      className="inline-flex min-h-touch items-center justify-center gap-2 rounded-pill border border-accent-action px-3 py-2 md:px-4 font-interface text-button font-semibold text-accent-action transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+      className="relative inline-flex min-h-touch min-w-touch items-center justify-center gap-2 rounded-pill border border-accent-action p-0 md:px-4 md:py-2 font-interface text-button font-semibold text-accent-action transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
       href="/koszyk"
     >
       <svg
@@ -34,7 +34,7 @@ export function CartLink() {
       {count !== null ? (
         <span
           aria-hidden="true"
-          className="rounded-pill bg-accent-action px-2 py-1 text-surface"
+          className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-pill bg-accent-action px-1 text-caption leading-none text-surface md:static md:h-auto md:min-w-0 md:px-2 md:py-1 md:text-button"
         >
           {count}
         </span>

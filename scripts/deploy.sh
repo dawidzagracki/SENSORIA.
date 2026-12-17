@@ -21,6 +21,10 @@ echo "[5/6] Uruchomienie"
 echo "[6/6] Kontrola zdrowia"
 for _ in $(seq 1 30); do
   if "${COMPOSE[@]}" exec -T api python -c "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=4)" 2>/dev/null; then
+    # Warm up the Next.js server so the first visitor does not pay the cold-start render.
+    for path in / /sklep /koszyk /o-autorce /pomoc; do
+      "${COMPOSE[@]}" exec -T web node -e "fetch('http://127.0.0.1:3000$path').catch(()=>{})" || true
+    done
     echo "OK — wdrożenie zakończone."
     exit 0
   fi

@@ -1233,9 +1233,7 @@ export function CheckoutPage() {
               </fieldset>
               <p className="flex flex-wrap items-center gap-1.5 text-caption text-ink-muted">
                 <StripeLogo />
-                <span>
-                  — dane karty nie trafiają do naszego sklepu.
-                </span>
+                <span>— dane karty nie trafiają do naszego sklepu.</span>
               </p>
             </section>
 

@@ -293,15 +293,15 @@ export function Homepage({
           <p className="mt-6 max-w-content text-body text-ink-muted">
             {content.paragraph}
           </p>
-          <div className="mt-6 flex flex-wrap gap-3 lg:mt-12">
+          <div className="mt-6 grid grid-cols-2 gap-3 md:flex md:flex-wrap lg:mt-12">
             <Link
-              className="inline-flex min-h-control-lg items-center justify-center rounded-pill border border-accent-action bg-accent-action px-8 py-4 font-interface text-body font-semibold text-surface transition-colors hover:border-accent hover:bg-accent hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              className="inline-flex min-h-control-lg items-center justify-center rounded-pill border border-accent-action bg-accent-action px-3 py-3 text-center font-interface text-body-small leading-tight md:px-8 md:py-4 md:text-body font-semibold text-surface transition-colors hover:border-accent hover:bg-accent hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
               href={content.catalog_button_target}
             >
               {content.catalog_button_label}
             </Link>
             <Link
-              className="inline-flex min-h-control-lg items-center justify-center rounded-pill border border-accent-action bg-surface px-8 py-4 font-interface text-body font-semibold text-accent-action transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
+              className="inline-flex min-h-control-lg items-center justify-center rounded-pill border border-accent-action bg-surface px-3 py-3 text-center font-interface text-body-small leading-tight md:px-8 md:py-4 md:text-body font-semibold text-accent-action transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action focus-visible:ring-offset-2 focus-visible:ring-offset-surface"
               href={voucherHref}
             >
               {content.voucher_button_label}
@@ -354,7 +354,7 @@ export function Homepage({
               </div>
             </>
           ) : (
-            <div className="rounded-card bg-surface-muted p-4 sm:p-6 lg:p-8">
+            <div className="md:rounded-card md:bg-surface-muted md:p-6 lg:p-8">
               <p className="uppercase-label mb-4 text-ink-muted">
                 Co znajdziesz w sklepie
               </p>

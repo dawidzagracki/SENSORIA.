@@ -117,9 +117,9 @@ export function CookieConsent() {
       {!choice ? (
         <section
           aria-labelledby="cookie-banner-title"
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface p-4 shadow-overlay"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface px-4 py-3 shadow-overlay sm:p-4"
         >
-          <div className="mx-auto flex max-w-page-shell flex-wrap items-center gap-4">
+          <div className="mx-auto flex max-w-page-shell flex-wrap items-center gap-3 sm:gap-4">
             <div className="min-w-0 flex-1 basis-80">
               <h2
                 id="cookie-banner-title"
@@ -128,31 +128,36 @@ export function CookieConsent() {
                 Pliki cookies
               </h2>
               <p className="mt-1 text-body-small text-ink-muted">
-                Używamy niezbędnych plików cookies (koszyk, logowanie). Narzędzi
-                analitycznych ani marketingowych obecnie nie uruchamiamy; jeśli
-                to się zmieni, zrobimy to tylko za Twoją zgodą.{" "}
+                Używamy tylko niezbędnych cookies (koszyk, logowanie).
+                Analityczne lub marketingowe włączymy wyłącznie za Twoją zgodą.{" "}
                 <a className="underline" href="/polityka-cookies">
                   Polityka cookies
                 </a>
               </p>
             </div>
-            <div className="flex flex-wrap gap-3">
+            <div className="grid w-full grid-cols-2 gap-3 md:flex md:w-auto md:flex-wrap md:items-center">
               <Button
+                className="whitespace-nowrap !px-2 !text-body-small md:!px-5 md:!text-button"
                 variant="secondary"
                 onClick={() => save({ analytics: false, marketing: false })}
-                loading={saving}
+                disabled={saving}
               >
                 Tylko niezbędne
               </Button>
-              <Button variant="secondary" onClick={() => setSettingsOpen(true)}>
-                Dostosuj
-              </Button>
               <Button
+                className="whitespace-nowrap !px-2 !text-body-small md:!px-5 md:!text-button"
                 onClick={() => save({ analytics: true, marketing: true })}
-                loading={saving}
+                disabled={saving}
               >
                 Akceptuję wszystkie
               </Button>
+              <button
+                type="button"
+                className="col-span-2 min-h-touch font-interface text-body-small font-semibold text-accent-action underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action md:order-first md:col-span-1 md:px-2"
+                onClick={() => setSettingsOpen(true)}
+              >
+                Dostosuj
+              </button>
             </div>
           </div>
         </section>

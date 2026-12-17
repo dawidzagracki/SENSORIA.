@@ -41,7 +41,7 @@ export function MobileMenu({
         aria-controls={dialogId}
         aria-expanded={open}
         aria-label="Menu"
-        className="!min-h-touch !min-w-touch !px-3 !py-2 sm:!px-4"
+        className="!min-h-touch !min-w-touch !p-0 md:!px-4 md:!py-2"
         onClick={() => setOpen(true)}
         variant="secondary"
       >

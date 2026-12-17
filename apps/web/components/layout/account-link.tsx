@@ -45,7 +45,7 @@ export function AccountLink() {
     <Link
       aria-current={isAccountPage ? "page" : undefined}
       aria-label={label}
-      className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-pill border border-accent-action px-3 py-2 font-interface text-button font-semibold text-accent-action transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action focus-visible:ring-offset-2 focus-visible:ring-offset-surface md:px-4"
+      className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-pill border border-accent-action p-0 font-interface text-button font-semibold text-accent-action transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action focus-visible:ring-offset-2 focus-visible:ring-offset-surface md:px-4 md:py-2"
       href="/konto"
     >
       <svg

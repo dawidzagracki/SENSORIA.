@@ -13,6 +13,9 @@
 		X-Content-Type-Options "nosniff"
 		X-Frame-Options "DENY"
 		Referrer-Policy "strict-origin-when-cross-origin"
+		# Caddy listens on 8443 inside the container; advertise HTTP/3 on the published
+		# port 443 (UDP is mapped in docker-compose.yml). QUIC saves a round trip per connection.
+		>Alt-Svc "h3=\":443\"; ma=86400"
 	}
 
 	handle_path /api/* {
@@ -23,6 +26,11 @@
 	handle @private_uploads {
 		respond 404
 	}
+
+	# Files from apps/web/public change only on deploy; let browsers keep them for a week
+	# instead of re-downloading them on every visit (the server is far from most visitors).
+	@public_assets path /brand/* /og-default.png /icon.svg /favicon.ico
+	header @public_assets >Cache-Control "public, max-age=604800"
 
 	handle {
 		reverse_proxy web:3000
