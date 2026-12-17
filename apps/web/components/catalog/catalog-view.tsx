@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import {
   Alert,
   Breadcrumbs,
@@ -284,7 +284,15 @@ export function CatalogView({
     data.total === 0 &&
     (Boolean(query) || activeFilters > 0);
 
-  useEffect(() => setSearchText(searchParams.get("q") ?? ""), [searchParams]); // Keep the draft aligned after Back/Forward.
+  // Keep the draft aligned after Back/Forward, but only when the URL query really
+  // changed: resetting on mount would wipe text typed before hydration finished.
+  const lastQuery = useRef(params.get("q") ?? "");
+  useEffect(() => {
+    const next = searchParams.get("q") ?? "";
+    if (next === lastQuery.current) return;
+    lastQuery.current = next;
+    setSearchText(next);
+  }, [searchParams]);
 
   function navigate(
     changes: Parameters<typeof updateCatalogParams>[1],

@@ -40,13 +40,32 @@ export function AccountLink() {
     };
   }, [pathname]);
 
+  const label = firstName === null ? "Zaloguj się" : "Moje konto";
   return (
     <Link
       aria-current={isAccountPage ? "page" : undefined}
-      className="hidden min-h-touch items-center justify-center rounded-pill border border-accent-action px-4 py-2 font-interface text-button font-semibold text-accent-action transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action focus-visible:ring-offset-2 focus-visible:ring-offset-surface md:inline-flex"
+      aria-label={label}
+      className="inline-flex min-h-touch min-w-touch items-center justify-center rounded-pill border border-accent-action px-3 py-2 font-interface text-button font-semibold text-accent-action transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action focus-visible:ring-offset-2 focus-visible:ring-offset-surface md:px-4"
       href="/konto"
     >
-      {firstName === null ? "Zaloguj się" : "Moje konto"}
+      <svg
+        aria-hidden="true"
+        className="h-5 w-5 md:hidden"
+        fill="none"
+        viewBox="0 0 24 24"
+      >
+        <path
+          d="M18 20v-1a5 5 0 0 0-10 0v1M13 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7z"
+          stroke="currentColor"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          strokeWidth="1.8"
+          transform="translate(-1 0)"
+        />
+      </svg>
+      <span aria-hidden="true" className="hidden md:inline">
+        {label}
+      </span>
     </Link>
   );
 }

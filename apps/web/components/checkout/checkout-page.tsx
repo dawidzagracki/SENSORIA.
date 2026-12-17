@@ -563,7 +563,19 @@ export function CheckoutPage() {
         aria-busy="true"
       >
         <h1 className="font-display text-title text-ink">Zamówienie</h1>
-        <p role="status">Wczytujemy koszyk…</p>
+        <p className="sr-only" role="status">
+          Wczytujemy koszyk…
+        </p>
+        <div
+          aria-hidden="true"
+          className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]"
+        >
+          <div className="space-y-8">
+            <div className="h-64 animate-pulse rounded-card bg-surface-muted" />
+            <div className="h-96 animate-pulse rounded-card bg-surface-muted" />
+          </div>
+          <div className="h-80 animate-pulse rounded-card bg-surface-muted" />
+        </div>
       </main>
     );
   if (loadState === "error" || !cart || !config)
@@ -612,27 +624,60 @@ export function CheckoutPage() {
       tabIndex={-1}
       className="mx-auto w-full max-w-page-shell min-w-0 px-4 py-8 focus:outline-none sm:py-12"
     >
-      <nav
-        aria-label="Okruszki nawigacyjne"
-        className="mb-6 text-caption text-ink-muted"
-      >
-        <Link href="/koszyk">Koszyk</Link>
-        <span aria-hidden="true"> → </span>
-        <span aria-current="page">Zamówienie</span>
-      </nav>
-      <p className="text-caption font-bold tracking-wide text-accent-action">
-        KROK 2 Z 2
-      </p>
-      <h1 className="mt-2 font-display text-title text-ink">Zamówienie</h1>
+      <h1 className="font-display text-title font-extrabold tracking-tight text-ink">
+        Zamówienie
+      </h1>
       <ol
         aria-label="Etapy zamówienia"
-        className="mt-4 flex flex-wrap gap-2 text-caption text-ink-muted"
+        className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-2 font-interface text-caption"
       >
-        <li>Koszyk</li>
-        <li aria-hidden="true">→</li>
-        <li aria-current="step">Dane i płatność</li>
-        <li aria-hidden="true">→</li>
-        <li>Potwierdzenie</li>
+        {(
+          [
+            ["Koszyk", "done"],
+            ["Dane i płatność", "current"],
+            ["Potwierdzenie", "next"],
+          ] as const
+        ).map(([label, state], index) => (
+          <li
+            aria-current={state === "current" ? "step" : undefined}
+            className="flex items-center gap-2"
+            key={label}
+          >
+            {index > 0 ? (
+              <span aria-hidden="true" className="h-px w-6 bg-border" />
+            ) : null}
+            <span
+              aria-hidden="true"
+              className={`flex h-6 w-6 items-center justify-center rounded-pill text-label font-bold ${
+                state === "current"
+                  ? "bg-accent-action text-surface"
+                  : state === "done"
+                    ? "bg-ink text-surface"
+                    : "border border-border text-ink-muted"
+              }`}
+            >
+              {state === "done" ? "✓" : index + 1}
+            </span>
+            {state === "done" ? (
+              <Link
+                className="text-ink-muted underline-offset-4 hover:text-ink hover:underline"
+                href="/koszyk"
+              >
+                {label}
+              </Link>
+            ) : (
+              <span
+                className={
+                  state === "current"
+                    ? "font-semibold text-ink"
+                    : "text-ink-muted"
+                }
+              >
+                {label}
+              </span>
+            )}
+          </li>
+        ))}
       </ol>
 
       {result ? (
@@ -640,7 +685,7 @@ export function CheckoutPage() {
           role="status"
           className="mt-8 rounded-card border border-warning bg-surface-muted p-5"
         >
-          <h2 className="font-display text-title text-ink">
+          <h2 className="font-display text-subtitle font-extrabold text-ink">
             Przekierowujemy do płatności…
           </h2>
           <p className="mt-2 text-body text-ink">{result.message}</p>
@@ -658,7 +703,9 @@ export function CheckoutPage() {
         >
           <div className="min-w-0 space-y-8">
             <section className="rounded-card border border-border bg-surface p-5 sm:p-6">
-              <h2 className="font-display text-title text-ink">01. Kontakt</h2>
+              <h2 className="font-display text-subtitle font-extrabold text-ink">
+                <span className="mr-1 text-accent-action">01</span> Kontakt
+              </h2>
               <label className="mt-5 block text-label text-ink">
                 Adres e-mail
                 <input
@@ -695,8 +742,8 @@ export function CheckoutPage() {
             {requiresShipping ? (
               <section className="space-y-5 rounded-card border border-border bg-surface p-5 sm:p-6">
                 <div>
-                  <h2 className="font-display text-title text-ink">
-                    02. Dostawa
+                  <h2 className="font-display text-subtitle font-extrabold text-ink">
+                    <span className="mr-1 text-accent-action">02</span> Dostawa
                   </h2>
                   <p className="mt-2 text-body text-ink-muted">
                     Twoje zamówienie zawiera książkę, dlatego potrzebujemy
@@ -909,7 +956,7 @@ export function CheckoutPage() {
             {cart.items.some((item) => item.kind === "VOUCHER") ? (
               <section className="space-y-5 rounded-card border border-border bg-surface p-5 sm:p-6">
                 <div>
-                  <h2 className="font-display text-title text-ink">
+                  <h2 className="font-display text-subtitle font-extrabold text-ink">
                     Dane prezentowe
                   </h2>
                   <p className="mt-2 text-body-small text-ink-muted">
@@ -1065,8 +1112,11 @@ export function CheckoutPage() {
             ) : null}
 
             <section className="space-y-5 rounded-card border border-border bg-surface p-5 sm:p-6">
-              <h2 className="font-display text-title text-ink">
-                {requiresShipping ? "03." : "02."} Dane do faktury
+              <h2 className="font-display text-subtitle font-extrabold text-ink">
+                <span className="mr-1 text-accent-action">
+                  {requiresShipping ? "03" : "02"}
+                </span>{" "}
+                Dane do faktury
               </h2>
               <fieldset className="grid gap-3 sm:grid-cols-2">
                 <legend className="mb-3 font-bold text-label text-ink">
@@ -1133,8 +1183,11 @@ export function CheckoutPage() {
             </section>
 
             <section className="space-y-4 rounded-card border border-border bg-surface p-5 sm:p-6">
-              <h2 className="font-display text-title text-ink">
-                {requiresShipping ? "04." : "03."} Płatność
+              <h2 className="font-display text-subtitle font-extrabold text-ink">
+                <span className="mr-1 text-accent-action">
+                  {requiresShipping ? "04" : "03"}
+                </span>{" "}
+                Płatność
               </h2>
               <fieldset className="space-y-3">
                 <legend className="mb-3 font-bold text-label text-ink">
@@ -1178,18 +1231,20 @@ export function CheckoutPage() {
                   }
                 />
               </fieldset>
-              <p className="flex flex-wrap items-center gap-3 text-caption text-ink-muted">
+              <p className="flex flex-wrap items-center gap-1.5 text-caption text-ink-muted">
                 <StripeLogo />
                 <span>
-                  Płatność obsługuje bezpieczny operator (Stripe). Dane karty
-                  nie trafiają do naszego sklepu.
+                  — dane karty nie trafiają do naszego sklepu.
                 </span>
               </p>
             </section>
 
             <section className="space-y-4 rounded-card border border-border bg-surface p-5 sm:p-6">
-              <h2 className="font-display text-title text-ink">
-                {requiresShipping ? "05." : "04."} Zgody
+              <h2 className="font-display text-subtitle font-extrabold text-ink">
+                <span className="mr-1 text-accent-action">
+                  {requiresShipping ? "05" : "04"}
+                </span>{" "}
+                Zgody
               </h2>
               <Checkbox
                 label={config.terms_text}
@@ -1223,7 +1278,7 @@ export function CheckoutPage() {
 
           <aside className="min-w-0 space-y-5 lg:sticky lg:top-24 lg:self-start">
             <section className="space-y-4 rounded-card border border-border bg-surface p-5">
-              <h2 className="font-display text-title text-ink">
+              <h2 className="font-display text-subtitle font-extrabold text-ink">
                 Twoje zamówienie
               </h2>
               <ul className="divide-y divide-border">

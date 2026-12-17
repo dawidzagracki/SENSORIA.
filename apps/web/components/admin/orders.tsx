@@ -10,6 +10,7 @@ import {
   inputClass,
   Loading,
   Pager,
+  StatusPill,
   Table,
 } from "@/components/admin/ui";
 import { Alert } from "@/components/ui/alert";
@@ -170,20 +171,47 @@ function List() {
               <tr key={o.id}>
                 <td className="px-3 py-3">
                   <Link
-                    className="font-bold text-accent-action underline"
+                    className="whitespace-nowrap font-semibold text-accent-action underline-offset-4 hover:underline"
                     href={`/admin/zamowienia/${o.id}`}
+                    title={o.number}
                   >
                     {o.number}
                   </Link>
                 </td>
-                <td className="px-3 py-3">{formatDateTime(o.created_at)}</td>
-                <td className="px-3 py-3">{o.email}</td>
-                <td className="px-3 py-3">{money(o.amount_due_grosz)}</td>
-                <td className="px-3 py-3">{STATUS[o.status] ?? o.status}</td>
+                <td className="whitespace-nowrap px-3 py-3 text-ink-muted">
+                  {formatDateTime(o.created_at)}
+                </td>
+                <td className="break-all px-3 py-3">{o.email}</td>
+                <td className="whitespace-nowrap px-3 py-3 font-semibold">
+                  {money(o.amount_due_grosz)}
+                </td>
                 <td className="px-3 py-3">
-                  {o.requires_shipping
-                    ? (FULFILL[o.fulfillment_status] ?? o.fulfillment_status)
-                    : "—"}
+                  <StatusPill
+                    label={STATUS[o.status] ?? o.status}
+                    tone={
+                      o.status === "paid"
+                        ? "success"
+                        : o.status === "pending_payment"
+                          ? "warning"
+                          : "muted"
+                    }
+                  />
+                </td>
+                <td className="px-3 py-3">
+                  {o.requires_shipping ? (
+                    <StatusPill
+                      label={
+                        FULFILL[o.fulfillment_status] ?? o.fulfillment_status
+                      }
+                      tone={
+                        o.fulfillment_status === "awaiting_fulfillment"
+                          ? "warning"
+                          : "neutral"
+                      }
+                    />
+                  ) : (
+                    <span className="text-ink-muted">—</span>
+                  )}
                 </td>
               </tr>
             ))}

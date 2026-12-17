@@ -40,11 +40,27 @@ export function MobileMenu({
       <Button
         aria-controls={dialogId}
         aria-expanded={open}
-        className="!min-h-touch !px-4 !py-2"
+        aria-label="Menu"
+        className="!min-h-touch !min-w-touch !px-3 !py-2 sm:!px-4"
         onClick={() => setOpen(true)}
         variant="secondary"
       >
-        Menu
+        <svg
+          aria-hidden="true"
+          className="h-5 w-5 md:hidden"
+          fill="none"
+          viewBox="0 0 24 24"
+        >
+          <path
+            d="M4 7h16M4 12h16M4 17h16"
+            stroke="currentColor"
+            strokeLinecap="round"
+            strokeWidth="1.8"
+          />
+        </svg>
+        <span aria-hidden="true" className="hidden md:inline">
+          Menu
+        </span>
       </Button>
       <Modal
         id={dialogId}

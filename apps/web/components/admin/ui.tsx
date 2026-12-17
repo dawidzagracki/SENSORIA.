@@ -106,7 +106,11 @@ export function Table({
         <thead>
           <tr className="border-b border-border text-caption uppercase tracking-wide text-ink-muted">
             {head.map((label) => (
-              <th key={label} scope="col" className="px-3 py-2 font-bold">
+              <th
+                key={label}
+                scope="col"
+                className="whitespace-nowrap px-3 py-2 font-bold"
+              >
                 {label}
               </th>
             ))}
@@ -115,6 +119,29 @@ export function Table({
         <tbody className="divide-y divide-border">{children}</tbody>
       </table>
     </div>
+  );
+}
+
+/** Status label with a tone; the text always carries the meaning, colour only supports it. */
+export function StatusPill({
+  label,
+  tone = "neutral",
+}: {
+  label: string;
+  tone?: "neutral" | "success" | "warning" | "muted";
+}) {
+  const toneClass = {
+    neutral: "border border-border bg-surface text-ink",
+    success: "bg-success text-on-success",
+    warning: "bg-warning text-on-warning",
+    muted: "bg-surface-muted text-ink-muted",
+  }[tone];
+  return (
+    <span
+      className={`inline-flex whitespace-nowrap rounded-pill px-3 py-1 text-caption font-semibold ${toneClass}`}
+    >
+      {label}
+    </span>
   );
 }
 
