@@ -8,6 +8,8 @@ from __future__ import annotations
 
 import base64
 import json
+import smtplib
+import ssl
 import sys
 from typing import Any
 from urllib.error import HTTPError, URLError
@@ -72,6 +74,34 @@ def check_mailgun(s: Settings) -> tuple[str, str]:
     )
 
 
+def check_smtp(s: Settings) -> tuple[str, str]:
+    """Log in to the SMTP relay (e.g. Brevo) without sending anything."""
+    if not s.SMTP_HOST:
+        return "BRAK", "brak SMTP_HOST — e-maile czekają w kolejce"
+    if not s.MAIL_FROM:
+        return "BŁĄD", "brakuje MAIL_FROM"
+    try:
+        with smtplib.SMTP(s.SMTP_HOST, s.SMTP_PORT, timeout=20) as client:
+            if s.SMTP_STARTTLS:
+                client.starttls(context=ssl.create_default_context())
+            if s.SMTP_USERNAME and s.SMTP_PASSWORD:
+                client.login(s.SMTP_USERNAME, s.SMTP_PASSWORD.get_secret_value())
+    except smtplib.SMTPAuthenticationError:
+        return "BŁĄD", "serwer SMTP odrzucił login lub klucz"
+    except (smtplib.SMTPException, OSError) as error:
+        return "BŁĄD", f"brak połączenia z SMTP ({type(error).__name__})"
+    return "OK", "logowanie do SMTP działa; wyślij jeszcze e-mail testowy z panelu"
+
+
+def check_mail(s: Settings) -> tuple[str, str]:
+    """Mailgun is used when its key and domain are set; otherwise SMTP."""
+    if s.MAILGUN_API_KEY and s.MAILGUN_DOMAIN:
+        status, detail = check_mailgun(s)
+        return status, f"Mailgun — {detail}"
+    status, detail = check_smtp(s)
+    return status, f"SMTP {s.SMTP_HOST or ''} — {detail}"
+
+
 def check_google(s: Settings) -> tuple[str, str]:
     if not (s.GOOGLE_CLIENT_ID and s.GOOGLE_CLIENT_SECRET):
         return "BRAK", "logowanie przez Google wyłączone"
@@ -96,7 +126,7 @@ def main() -> int:
     failed = False
     for name, check in (
         ("Stripe", check_stripe),
-        ("Mailgun", check_mailgun),
+        ("Poczta", check_mail),
         ("Google", check_google),
         ("InPost ShipX", check_inpost),
     ):

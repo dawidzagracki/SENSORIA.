@@ -32,11 +32,27 @@ ask() { # name description hidden(yes/no)
 
 echo "== Stripe";      ask STRIPE_SECRET_KEY "Klucz tajny Stripe (sk_...)" yes
                        ask STRIPE_WEBHOOK_SECRET "Sekret webhooka (whsec_...)" yes
-echo "== Mailgun";     ask MAILGUN_API_KEY "Klucz API Mailgun" yes
-                       ask MAILGUN_DOMAIN "Domena wysyłkowa, np. mg.twojadomena.pl" no
-                       ask MAILGUN_API_BASE "Region [https://api.eu.mailgun.net lub https://api.mailgun.net]" no
-                       ask MAIL_FROM "Nadawca, np. SENSORIA <sklep@twojadomena.pl>" no
-                       ask MAIL_REPLY_TO "Adres do odpowiedzi" no
+echo "== Poczta"
+read -r -p "Dostawca poczty [brevo / mailgun / Enter = bez zmian]: " provider
+case "$provider" in
+  brevo)
+    set_value SMTP_HOST smtp-relay.brevo.com
+    set_value SMTP_PORT 587
+    set_value SMTP_STARTTLS true
+    ask SMTP_USERNAME "Login SMTP z Brevo (Ustawienia → SMTP i API)" no
+    ask SMTP_PASSWORD "Klucz SMTP z Brevo (xsmtpsib-...)" yes
+    # Mailgun takes precedence when configured, so switch it off.
+    set_value MAILGUN_API_KEY ""
+    set_value MAILGUN_DOMAIN ""
+    echo "  wybrano Brevo (SMTP), Mailgun wyłączony" ;;
+  mailgun)
+    ask MAILGUN_API_KEY "Klucz API Mailgun" yes
+    ask MAILGUN_DOMAIN "Domena wysyłkowa, np. mg.twojadomena.pl" no
+    ask MAILGUN_API_BASE "Region [https://api.eu.mailgun.net lub https://api.mailgun.net]" no ;;
+  *) echo "  dostawca bez zmian" ;;
+esac
+ask MAIL_FROM "Nadawca, np. SENSORIA <sklep@twojadomena.pl>" no
+ask MAIL_REPLY_TO "Adres do odpowiedzi" no
 echo "== Google";      ask GOOGLE_CLIENT_ID "Client ID" no
                        ask GOOGLE_CLIENT_SECRET "Client secret" yes
 echo "== InPost";      ask INPOST_SHIPX_TOKEN "Token ShipX" yes
