@@ -480,8 +480,10 @@ export function CatalogView({
                 roku.
               </p>
             </div>
-            <dl className="grid grid-cols-3 gap-4 text-center">
-              <div>
+            <dl
+              className={`grid gap-4 text-center ${globalTotal > 0 || loadError ? "grid-cols-3" : "grid-cols-2"}`}
+            >
+              <div className={globalTotal > 0 || loadError ? "" : "hidden"}>
                 <dt className="font-display text-subtitle font-extrabold text-accent-action md:text-title">
                   {loadError ? "—" : globalTotal.toLocaleString("pl-PL")}
                 </dt>
@@ -735,7 +737,9 @@ export function CatalogView({
                 </div>
               ) : (
                 <p className="rounded-card border border-border bg-surface-muted p-6 text-body-small text-ink">
-                  Nie znaleziono produktów spełniających wybrane warunki.
+                  {globalTotal === 0 && !loadError
+                    ? "Pierwsze materiały pojawią się tu już wkrótce."
+                    : "Nie znaleziono produktów spełniających wybrane warunki."}
                 </p>
               )}
               <CartToast notice={notice} onDismiss={dismiss} />

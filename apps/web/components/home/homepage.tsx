@@ -368,41 +368,39 @@ export function Homepage({
         </div>
       </section>
 
-      <section
-        aria-labelledby="recommended-title"
-        className="border-t border-border py-12 md:py-16"
-      >
-        <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="uppercase-label text-accent-action">
-              WYBRANE DLA CIEBIE
-            </p>
-            <h2
-              className="mt-2 font-display text-title font-extrabold tracking-tight text-ink"
-              id="recommended-title"
+      {recommendationsUnavailable || recommendations.length ? (
+        <section
+          aria-labelledby="recommended-title"
+          className="border-t border-border py-12 md:py-16"
+        >
+          <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <p className="uppercase-label text-accent-action">
+                WYBRANE DLA CIEBIE
+              </p>
+              <h2
+                className="mt-2 font-display text-title font-extrabold tracking-tight text-ink"
+                id="recommended-title"
+              >
+                Polecane materiały
+              </h2>
+            </div>
+            <Link
+              className="inline-flex min-h-touch items-center rounded-pill px-4 font-interface text-button font-semibold text-accent-action underline decoration-accent-action underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action"
+              href="/sklep"
             >
-              Polecane materiały
-            </h2>
+              Zobacz cały katalog
+            </Link>
           </div>
-          <Link
-            className="inline-flex min-h-touch items-center rounded-pill px-4 font-interface text-button font-semibold text-accent-action underline decoration-accent-action underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action"
-            href="/sklep"
-          >
-            Zobacz cały katalog
-          </Link>
-        </div>
-        {recommendationsUnavailable ? (
-          <Alert title="Katalog jest chwilowo niedostępny" variant="error">
-            Nie można teraz pobrać polecanych produktów.
-          </Alert>
-        ) : recommendations.length ? (
-          <RecommendedProducts products={recommendations} />
-        ) : (
-          <p className="rounded-card border border-border bg-surface-muted p-6 text-body-small text-ink-muted">
-            Brak opublikowanych produktów do polecenia.
-          </p>
-        )}
-      </section>
+          {recommendationsUnavailable ? (
+            <Alert title="Katalog jest chwilowo niedostępny" variant="error">
+              Nie można teraz pobrać polecanych produktów.
+            </Alert>
+          ) : recommendations.length ? (
+            <RecommendedProducts products={recommendations} />
+          ) : null}
+        </section>
+      ) : null}
     </main>
   );
 }
