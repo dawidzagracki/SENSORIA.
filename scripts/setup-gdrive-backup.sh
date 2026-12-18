@@ -2,7 +2,7 @@
 # Podpina Dysk Google jako zdalne miejsce kopii zapasowych (rclone, zakres drive.file:
 # rclone widzi wyłącznie pliki, które sam utworzył). Token wklejasz w ukryte pole.
 #
-# 1. Na komputerze z przeglądarką:  rclone authorize "drive" "eyJzY29wZSI6ImRyaXZlLmZpbGUifQ=="
+# 1. Na komputerze z przeglądarką:  rclone authorize "drive" "eyJzY29wZSI6ImRyaXZlLmZpbGUifQ"
 #    zaloguj się do Google i skopiuj cały wypisany blok JSON {"access_token": ... }.
 # 2. Na serwerze:                   ./scripts/setup-gdrive-backup.sh
 set -euo pipefail
