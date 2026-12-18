@@ -206,13 +206,22 @@ export function AdminShell({
             <BrandLogo />
             <span className="uppercase-label text-ink-muted">panel</span>
           </p>
-          <button
-            type="button"
-            onClick={logout}
-            className="min-h-touch rounded-pill border border-border px-4 text-body-small font-semibold text-accent-action lg:hidden"
-          >
-            Wyloguj
-          </button>
+          <div className="flex items-center gap-2 lg:hidden">
+            <a
+              href="/pomoc/instrukcja-panelu-sensoria.pdf"
+              download
+              className="flex min-h-touch items-center rounded-pill border border-border px-4 text-body-small font-semibold text-ink"
+            >
+              Instrukcja
+            </a>
+            <button
+              type="button"
+              onClick={logout}
+              className="min-h-touch rounded-pill border border-border px-4 text-body-small font-semibold text-accent-action"
+            >
+              Wyloguj
+            </button>
+          </div>
         </div>
         <nav
           aria-label="Panel administracyjny"
@@ -275,6 +284,14 @@ export function AdminShell({
               </p>
             </div>
           </div>
+          <a
+            href="/pomoc/instrukcja-panelu-sensoria.pdf"
+            download
+            className="mt-2 flex min-h-touch w-full items-center gap-3 rounded-control px-3 text-body-small text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-action"
+          >
+            <NavIcon path="M12 4v11M7 10l5 5 5-5M5 20h14" />
+            Instrukcja (PDF)
+          </a>
           <button
             type="button"
             onClick={logout}
